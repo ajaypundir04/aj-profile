@@ -216,7 +216,7 @@ window.INTERVIEW_DATA_SECURITY = [
     "category": "Identity Providers",
     "difficulty": "Medium",
     "question": "Explain Auth0 extensibility using Actions (Node.js runtime). How do you implement custom claims injection, breached password blocking, and dynamic role assignment?",
-    "answer": "Auth0 Actions Architecture:\nServerless Node.js functions triggered at specific points in identity lifecycle: Post-Login, Pre-User-Registration, Post-Change-Password, Custom-Credentials-Exchange.\n\nKey Use Cases:\n1. Custom Claims Injection: In `onExecutePostLogin`, inject namespaced custom claims (`api.idToken.setCustomClaim('https://elli.eco/roles', user.app_metadata.roles)`).\n2. Breached Password Detection: Query HaveIBeenPwned API during registration; block compromised credentials (`api.access.deny('Password compromised in public breach')`).\n3. Disposable Email Blocking: Query domain against disposable email blacklist; reject fraud registrations.\n4. MFA Step-Up Trigger: `if (event.request.geoip.countryCode !== user.app_metadata.homeCountry) api.multifactor.enable('any');`.",
+    "answer": "Auth0 Actions Architecture:\nServerless Node.js functions triggered at specific points in identity lifecycle: Post-Login, Pre-User-Registration, Post-Change-Password, Custom-Credentials-Exchange.\n\nKey Use Cases:\n1. Custom Claims Injection: In `onExecutePostLogin`, inject namespaced custom claims (`api.idToken.setCustomClaim('https://api.example.com/roles', user.app_metadata.roles)`).\n2. Breached Password Detection: Query HaveIBeenPwned API during registration; block compromised credentials (`api.access.deny('Password compromised in public breach')`).\n3. Disposable Email Blocking: Query domain against disposable email blacklist; reject fraud registrations.\n4. MFA Step-Up Trigger: `if (event.request.geoip.countryCode !== user.app_metadata.homeCountry) api.multifactor.enable('any');`.",
     "keyPoints": [
       "Actions execute in isolated serverless Node.js runtimes during auth pipeline",
       "Custom claims must use namespaced URIs to prevent collision",
@@ -280,7 +280,7 @@ window.INTERVIEW_DATA_SECURITY = [
     "category": "Identity Providers",
     "difficulty": "Hard",
     "question": "How do Passkeys (FIDO2 / WebAuthn) work under the hood? Explain why public-key cryptography and domain origin binding eliminate phishing attacks.",
-    "answer": "Why Passkeys are Immune to Phishing:\nTraditional passwords, SMS codes, and even TOTP authenticator codes can be stolen by reverse-proxy phishing kits (e.g. Evilginx) that proxy victim to real login page.\n\nWebAuthn Architecture:\n1. Registration:\n- Authenticator (TouchID, FaceID, YubiKey) generates asymmetric key pair `(PubKey, PrivKey)`.\n- Private key NEVER leaves hardware secure enclave (TPM / Secure Enclave).\n- Public key registered with server.\n\n2. Authentication Flow:\n- Server sends random challenge.\n- Browser passes challenge + Domain Origin (`https://login.elli.eco`) to Authenticator.\n- Authenticator signs challenge ONLY IF the origin matches the domain the key was created for.\n- Attacker on fake domain `https://login-elli-phishing.com`: Authenticator signs for phishing domain; real server rejects signature because origin mismatch is cryptographically signed!",
+    "answer": "Why Passkeys are Immune to Phishing:\nTraditional passwords, SMS codes, and even TOTP authenticator codes can be stolen by reverse-proxy phishing kits (e.g. Evilginx) that proxy victim to real login page.\n\nWebAuthn Architecture:\n1. Registration:\n- Authenticator (TouchID, FaceID, YubiKey) generates asymmetric key pair `(PubKey, PrivKey)`.\n- Private key NEVER leaves hardware secure enclave (TPM / Secure Enclave).\n- Public key registered with server.\n\n2. Authentication Flow:\n- Server sends random challenge.\n- Browser passes challenge + Domain Origin (`https://login.example.com`) to Authenticator.\n- Authenticator signs challenge ONLY IF the origin matches the domain the key was created for.\n- Attacker on fake domain `https://login-example-phishing.com`: Authenticator signs for phishing domain; real server rejects signature because origin mismatch is cryptographically signed!",
     "keyPoints": [
       "Private key never leaves the device hardware secure enclave",
       "Browser cryptographically binds the origin domain into the signed assertion",
@@ -343,7 +343,7 @@ window.INTERVIEW_DATA_SECURITY = [
     "category": "Access Control",
     "difficulty": "Hard",
     "question": "Compare RBAC (Role-Based), ABAC (Attribute-Based), and ReBAC (Relationship-Based Access Control / Google Zanzibar). When does RBAC fail in modern platforms?",
-    "answer": "1. RBAC (Role-Based Access Control):\n- Permissions assigned to roles (Admin, Editor, Viewer); roles assigned to users.\n- Failure Mode (Role Explosion): Enterprise needs 'Editor in Germany for Brand VW on Mondays'. RBAC requires creating hundreds of combinatorial roles (`Editor_DE_VW`, `Editor_FR_Audi`), making management unmaintainable.\n\n2. ABAC (Attribute-Based Access Control - XACML / OPA):\n- Dynamic policy evaluating attributes of Subject (department, clearance), Resource (classification, owner), Action (read, export), and Environment (time, IP, location).\n- Policy: `allow IF user.brand == resource.brand AND user.location == 'DE' AND time.hour BETWEEN 9 AND 17`.\n\n3. ReBAC (Relationship-Based Access Control - Google Zanzibar):\n- Authorization modeled as a directed graph of relationships between objects and users (`user:ajay` is `member` of `group:security_leads`, which has `editor` relation to `document:ev_spec`).\n- Evaluated via graph reachability algorithms.",
+    "answer": "1. RBAC (Role-Based Access Control):\n- Permissions assigned to roles (Admin, Editor, Viewer); roles assigned to users.\n- Failure Mode (Role Explosion): Enterprise needs 'Editor in Germany for Brand A on Mondays'. RBAC requires creating hundreds of combinatorial roles (`Editor_DE_BrandA`, `Editor_FR_BrandB`), making management unmaintainable.\n\n2. ABAC (Attribute-Based Access Control - XACML / OPA):\n- Dynamic policy evaluating attributes of Subject (department, clearance), Resource (classification, owner), Action (read, export), and Environment (time, IP, location).\n- Policy: `allow IF user.brand == resource.brand AND user.location == 'DE' AND time.hour BETWEEN 9 AND 17`.\n\n3. ReBAC (Relationship-Based Access Control - Google Zanzibar):\n- Authorization modeled as a directed graph of relationships between objects and users (`user:alice` is `member` of `group:security_leads`, which has `editor` relation to `document:system_spec`).\n- Evaluated via graph reachability algorithms.",
     "keyPoints": [
       "RBAC leads to combinatorial role explosion in complex multi-tenant domains",
       "ABAC evaluates dynamic attributes of subject, resource, action, and environment",
@@ -433,7 +433,7 @@ window.INTERVIEW_DATA_SECURITY = [
       "k-Anonymity checks breached passwords without exposing user password or full hash",
       "Sends only first 5 chars of SHA-1 hash to remote API",
       "Remote API returns matching suffixes; local server performs match search",
-      "Directly implemented by Ajay at Elli to block compromised passwords at signup"
+      "Production-standard control to block compromised passwords at signup without leaking credentials"
     ],
     "tags": [
       "Passkeys",
@@ -449,7 +449,7 @@ window.INTERVIEW_DATA_SECURITY = [
     "category": "Account Security",
     "difficulty": "Medium",
     "question": "Why do fraudsters use disposable email domains? How do you architect a high-throughput disposable email detection service for millions of sign-ups?",
-    "answer": "Why Fraudsters Use Disposable Emails:\nServices like Mailinator, 10MinuteMail, and GuerrillaMail generate throwaway inboxes. Attackers use them to abuse free trials, claim promotional credits, create bot accounts, and bypass email verification.\n\nArchitecture for High-Scale Detection (as implemented at Elli):\n1. In-Memory Bloom Filter / Radix Tree: Store ~50,000 known disposable domains in Redis / local memory for sub-millisecond lookup during registration.\n2. MX Record Inspection: Many new throwaway domains share MX mail exchanger servers (e.g. `mail.mailinator.com`). Resolve MX record on cache miss; block domain if MX matches known provider.\n3. Threat Intelligence Feed: Background cron updates blacklist hourly from open-source lists and commercial feeds.\n4. Rejection Policy: Return HTTP 400 'Please use a valid permanent email address' before creating Auth0 or database records.",
+    "answer": "Why Fraudsters Use Disposable Emails:\nServices like Mailinator, 10MinuteMail, and GuerrillaMail generate throwaway inboxes. Attackers use them to abuse free trials, claim promotional credits, create bot accounts, and bypass email verification.\n\nArchitecture for High-Scale Detection:\n1. In-Memory Bloom Filter / Radix Tree: Store ~50,000 known disposable domains in Redis / local memory for sub-millisecond lookup during registration.\n2. MX Record Inspection: Many new throwaway domains share MX mail exchanger servers (e.g. `mail.mailinator.com`). Resolve MX record on cache miss; block domain if MX matches known provider.\n3. Threat Intelligence Feed: Background cron updates blacklist hourly from open-source lists and commercial feeds.\n4. Rejection Policy: Return HTTP 400 'Please use a valid permanent email address' before creating Auth0 or database records.",
     "keyPoints": [
       "Stops promo abuse, fake accounts, and credential stuffing registration bots",
       "In-memory Bloom filter provides sub-millisecond domain checks at high scale",
@@ -571,7 +571,7 @@ window.INTERVIEW_DATA_SECURITY = [
     "category": "Web & API Security",
     "difficulty": "Medium",
     "question": "Explain the mechanics of CORS preflight OPTIONS requests. Detail dangerous misconfigurations: `Access-Control-Allow-Origin: *` with credentials, and Origin reflection.",
-    "answer": "CORS Mechanics:\nSecurity policy implemented by BROWSERS to restrict web apps running at one origin from querying APIs at another origin.\nPreflight: For non-simple requests (JSON POST, custom headers, PUT, DELETE), browser sends `OPTIONS` preflight request with `Origin` and `Access-Control-Request-Method` headers. Server replies with allowed origins and methods.\n\nDangerous Misconfigurations:\n1. Reflecting `Origin` Header: Server naively copies incoming `Origin: https://evil.com` into `Access-Control-Allow-Origin: https://evil.com` AND sets `Access-Control-Allow-Credentials: true`. Allows any website to read sensitive user API responses!\n2. Wildcard with Credentials: Browsers explicitly reject `Access-Control-Allow-Origin: *` combined with `Allow-Credentials: true`.\n3. Regex Bypass: Regex like `api.elli.com` matches `api.elli.com.evil.com` without proper dot escaping.",
+    "answer": "CORS Mechanics:\nSecurity policy implemented by BROWSERS to restrict web apps running at one origin from querying APIs at another origin.\nPreflight: For non-simple requests (JSON POST, custom headers, PUT, DELETE), browser sends `OPTIONS` preflight request with `Origin` and `Access-Control-Request-Method` headers. Server replies with allowed origins and methods.\n\nDangerous Misconfigurations:\n1. Reflecting `Origin` Header: Server naively copies incoming `Origin: https://evil.com` into `Access-Control-Allow-Origin: https://evil.com` AND sets `Access-Control-Allow-Credentials: true`. Allows any website to read sensitive user API responses!\n2. Wildcard with Credentials: Browsers explicitly reject `Access-Control-Allow-Origin: *` combined with `Allow-Credentials: true`.\n3. Regex Bypass: Regex like `api.example.com` matches `api.example.com.evil.com` without proper dot escaping.",
     "keyPoints": [
       "CORS is enforced by the browser, not the server",
       "Preflight OPTIONS request checks permissions before sending actual payload",
@@ -716,19 +716,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "OAuth 2.0 Dynamic Client Registration (RFC 7591)",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: OAuth 2.0 Dynamic Client Registration (RFC 7591). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of OAuth 2.0 Dynamic Client Registration (RFC 7591):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What is OAuth 2.0 Dynamic Client Registration (RFC 7591), and how do you secure an open or semi-open registration endpoint against abuse and impersonation?",
+    "answer": "Mechanics (RFC 7591):\nAllows OAuth clients (mobile apps, B2B connectors, OpenBanking TPPs) to programmatically register with an Authorization Server by POSTing client metadata (`redirect_uris`, `grant_types`, `jwks_uri`) to `/register`, receiving a `client_id` and credentials.\n\nSecurity Controls:\n1. Initial Access Tokens / Software Statements (SSA): Require a signed JWT Software Statement Assertion issued by a trusted ecosystem authority (e.g. OpenBanking directory) rather than anonymous open registration.\n2. Strict Redirect URI Validation: Reject wildcard URIs, `http://` (except localhost), and open redirectors.\n3. Client Quotas & TTL: Rate-limit `/register` and expire unused dynamically registered clients.",
     "keyPoints": [
-      "Core security concept for OAuth 2.0 Dynamic Client Registration (RFC 7591)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "RFC 7591 automates client_id provisioning via a JSON metadata endpoint",
+      "Software Statement Assertions (SSA) cryptographically attest client identity",
+      "Strict redirect_uri validation prevents token leakage via open redirects",
+      "Apply rate limits and automatic cleanup for unverified dynamic clients"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
+      "OAuth2",
+      "RFC 7591",
       "IAM",
-      "Compliance"
+      "OpenBanking"
     ]
   },
   {
@@ -736,19 +736,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "OAuth 2.0 Pushed Authorization Requests (PAR - RFC 9126)",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: OAuth 2.0 Pushed Authorization Requests (PAR - RFC 9126). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of OAuth 2.0 Pushed Authorization Requests (PAR - RFC 9126):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why was Pushed Authorization Requests (PAR, RFC 9126) introduced in OAuth 2.0, and how does it improve security over front-channel query parameters?",
+    "answer": "Problem with Standard `/authorize` Front-Channel:\nAuthorization parameters (`scope`, `redirect_uri`, `claims`, `state`) travel in browser URL query strings, exposing them to tampering, browser history logs, referrer leaks, and URL length limits.\n\nPAR Flow (RFC 9126):\n1. Client sends a direct, authenticated back-channel `POST /par` (with mTLS or `client_secret`) containing all authorization parameters.\n2. Authorization Server validates client credentials and parameters upfront, returning a short-lived, single-use `request_uri` (e.g. `urn:ietf:params:oauth:request_uri:bwc4JK...`, TTL ~60s).\n3. Client redirects browser to `/authorize?client_id=...&request_uri=...`.\n\nSecurity Benefit: Eliminates parameter tampering/injection in the browser and is mandatory in FAPI 2.0.",
     "keyPoints": [
-      "Core security concept for OAuth 2.0 Pushed Authorization Requests (PAR - RFC 9126)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Moves authorization parameters from browser URLs to authenticated back-channel POST",
+      "Returns an opaque, short-lived, single-use request_uri for browser redirect",
+      "Prevents parameter injection, scope escalation, and URL truncation",
+      "Required by FAPI 2.0 security profiles"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "OAuth2",
+      "PAR",
+      "RFC 9126",
+      "FAPI"
     ]
   },
   {
@@ -756,19 +756,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "OAuth 2.0 Rich Authorization Requests (RAR - RFC 9396)",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: OAuth 2.0 Rich Authorization Requests (RAR - RFC 9396). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of OAuth 2.0 Rich Authorization Requests (RAR - RFC 9396):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does OAuth 2.0 Rich Authorization Requests (RAR, RFC 9396) overcome the limitations of flat `scope` strings for fine-grained permissions?",
+    "answer": "Limitation of `scope` Strings:\n`scope=payments:write` cannot express structured constraints like 'transfer up to EUR 250 to IBAN DE89... once'.\n\nRAR Mechanism (RFC 9396):\nIntroduces the `authorization_details` JSON array parameter (often paired with PAR):\n```json\n[{\n  \"type\": \"payment_initiation\",\n  \"instructedAmount\": {\"currency\": \"EUR\", \"amount\": \"250.00\"},\n  \"creditorAccount\": {\"iban\": \"DE89370400440532013000\"}\n}]\n```\nConsent screen renders exact transaction terms, and the resulting Access Token / Introspection response carries the exact `authorization_details` for downstream resource-server enforcement.",
     "keyPoints": [
-      "Core security concept for OAuth 2.0 Rich Authorization Requests (RAR - RFC 9396)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Replaces coarse scope strings with structured JSON authorization_details",
+      "Enables transaction-bound consent (amount, payee, resource constraints)",
+      "Typically combined with PAR (RFC 9126) to protect complex payloads",
+      "Essential for OpenBanking and fine-grained payment authorization"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "OAuth2",
+      "RAR",
+      "RFC 9396",
+      "Authorization"
     ]
   },
   {
@@ -776,19 +776,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "JWT Claims Best Practices: sub, iss, aud, exp, nbf, jti",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: JWT Claims Best Practices: sub, iss, aud, exp, nbf, jti. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of JWT Claims Best Practices: sub, iss, aud, exp, nbf, jti:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain the purpose and mandatory validation rules for standard registered JWT claims (`sub`, `iss`, `aud`, `exp`, `nbf`, `iat`, `jti`).",
+    "answer": "Registered Claims (RFC 7519):\n- `iss` (Issuer): Exact IdP URL; validate against allowlist to prevent cross-tenant token acceptance.\n- `sub` (Subject): Immutable unique user ID (use UUID, never mutable email).\n- `aud` (Audience): Intended API resource identifier; ALWAYS validate `aud` to stop Confused Deputy token replay across services.\n- `exp` (Expiration): Short lifetime (5-15m for access tokens); reject expired tokens (allow <=30-60s clock skew).\n- `nbf` (Not Before): Reject tokens presented prematurely.\n- `jti` (JWT ID): Unique token identifier enabling one-time replay protection or targeted revocation blacklists.",
     "keyPoints": [
-      "Core security concept for JWT Claims Best Practices: sub, iss, aud, exp, nbf, jti",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Always verify iss, aud, exp, and signature\u2014never just decode base64",
+      "Validate aud strictly to prevent token replay across different microservices",
+      "Use immutable subject IDs in sub rather than mutable emails",
+      "jti enables replay detection and per-token revocation"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "JWT",
+      "OIDC",
+      "RFC 7519",
+      "IAM"
     ]
   },
   {
@@ -796,19 +796,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "OAuth 2.0 Device Authorization Grant (Smart TVs & IoT)",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: OAuth 2.0 Device Authorization Grant (Smart TVs & IoT). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of OAuth 2.0 Device Authorization Grant (Smart TVs & IoT):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Walk through the OAuth 2.0 Device Authorization Grant (RFC 8628). How does it handle input-constrained devices and mitigate polling/phishing risks?",
+    "answer": "Flow (RFC 8628):\n1. Device (Smart TV, CLI, EV charger kiosk) POSTs `client_id` to `/device/code`.\n2. Auth Server returns `device_code` (long secret), `user_code` (short human code like `WDJB-MJHT`), `verification_uri`, `expires_in`, and `interval` (e.g. 5s).\n3. Device displays `user_code` + QR code (`verification_uri_complete`).\n4. User opens URL on phone, authenticates with MFA, and confirms `user_code`.\n5. Device polls `/token` every `interval` seconds (`authorization_pending` / `slow_down`) until tokens issue.\n\nSecurity Mitigations: Require explicit user confirmation showing device/location context to deter remote phishing ('device code phishing'), enforce short TTLs (5-10m), and respect `slow_down` backoff.",
     "keyPoints": [
-      "Core security concept for OAuth 2.0 Device Authorization Grant (Smart TVs & IoT)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Decouples authentication (phone browser) from the input-constrained device",
+      "Uses separate user_code (short display) and device_code (polling secret)",
+      "Requires explicit user confirmation of device details to counter phishing",
+      "Respects polling interval and slow_down error codes"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "OAuth2",
+      "Device Flow",
+      "RFC 8628",
+      "IoT"
     ]
   },
   {
@@ -816,19 +816,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Token Introspection (RFC 7662) vs Local JWT Verification",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Token Introspection (RFC 7662) vs Local JWT Verification. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Token Introspection (RFC 7662) vs Local JWT Verification:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Compare OAuth 2.0 Token Introspection (RFC 7662) with stateless local JWT validation across latency, revocation freshness, and opaque token support.",
+    "answer": "1. Local JWT Verification:\n- API Gateway fetches IdP public keys from `/.well-known/jwks.json` (cached with `kid` lookup) and verifies signature + claims in <1ms.\n- Pros: Zero per-request network hop, infinite horizontal scale.\n- Cons: Token remains valid until `exp` unless paired with a revocation list; claims visible if payload not encrypted (JWE).\n\n2. Token Introspection (RFC 7662):\n- Resource server sends `POST /introspect` with `token` to Authorization Server; receives `{active: true/false, scope, sub, exp}`.\n- Pros: Supports opaque reference tokens (no internal data leaked to clients) and instant revocation.\n- Cons: Adds network latency and makes IdP a critical-path dependency.\n\nHybrid Pattern: Edge gateway introspects opaque external tokens (caching `active` state for 30-60s) and mints short-lived internal JWTs for internal mesh calls.",
     "keyPoints": [
-      "Core security concept for Token Introspection (RFC 7662) vs Local JWT Verification",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Local JWKS verification delivers sub-millisecond stateless validation",
+      "RFC 7662 introspection supports opaque tokens and immediate revocation",
+      "Phantom Token pattern converts external opaque tokens into internal JWTs at the gateway",
+      "Short TTL access tokens minimize the staleness window of local validation"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "OAuth2",
+      "RFC 7662",
+      "JWT",
+      "JWKS"
     ]
   },
   {
@@ -836,19 +836,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Token Revocation (RFC 7009) Architecture",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Token Revocation (RFC 7009) Architecture. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Token Revocation (RFC 7009) Architecture:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does OAuth 2.0 Token Revocation (RFC 7009) work? When a refresh token is revoked, how do you invalidate already-issued access tokens?",
+    "answer": "RFC 7009 Mechanics:\nClient sends authenticated `POST /revoke` with `token` and optional `token_type_hint` (`refresh_token` or `access_token`). Server MUST return `200 OK` even if token was already invalid (idempotency).\n\nRevocation Cascade:\n- Revoking a refresh token MUST invalidate the entire token family (all descendant rotated refresh tokens) and ideally any bound active access tokens.\n- Because stateless JWTs cannot be deleted on the client, combine short access-token TTLs (5m) with either:\n  1. Redis `jti` denylist (TTL = remaining `exp` time), OR\n  2. User `revoked_before` / `token_version` timestamp checked by the API Gateway.",
     "keyPoints": [
-      "Core security concept for Token Revocation (RFC 7009) Architecture",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Revoking a refresh token invalidates the entire refresh token family",
+      "RFC 7009 returns HTTP 200 idempotently to avoid state leakage",
+      "Stateless JWTs require a Redis jti denylist or user token_version check for instant cutoff",
+      "Set Redis denylist entry TTL equal to remaining token lifetime to bound memory"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "OAuth2",
+      "RFC 7009",
+      "Revocation",
+      "Redis"
     ]
   },
   {
@@ -856,19 +856,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "SAML XML Signature Wrapping (XSW) Attacks",
     "category": "Identity Providers",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: SAML XML Signature Wrapping (XSW) Attacks. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of SAML XML Signature Wrapping (XSW) Attacks:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain how XML Signature Wrapping (XSW) attacks bypass SAML 2.0 authentication and how Service Providers prevent them.",
+    "answer": "Attack Mechanics:\nSAML Assertions are XML documents signed via XMLDSig (`<ds:Signature>` referencing an assertion `ID`).\nAn XSW attack occurs when the XML Signature Validator verifies the signature on the legitimate `<Assertion ID='legit'>`, while the application business logic later extracts attributes (`NameID`, `Role`) from an unsigned, injected `<Assertion>` placed earlier in the DOM (or wrapped inside `<Extensions>` / a duplicate `<Response>`).\n\nMitigations:\n1. Bind validation directly to the exact DOM node returned by the signature verifier (verify-then-extract from the same verified node, never re-query via loose XPath `//NameID`).\n2. Enforce strict XSD schema validation disallowing duplicate `<Assertion>` or unsigned wrapper elements.\n3. Disable DTDs/external entities to prevent simultaneous XXE.",
     "keyPoints": [
-      "Core security concept for SAML XML Signature Wrapping (XSW) Attacks",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "XSW exploits mismatches between the XML node verified for signature and the node parsed for identity",
+      "Always extract user attributes from the exact DOM element validated by XMLDSig",
+      "Reject loose XPath queries like //NameID across the whole document",
+      "Enforce strict SAML XSD schema validation before processing"
     ],
     "tags": [
-      "Security",
-      "Identity Providers",
-      "IAM",
-      "Compliance"
+      "SAML",
+      "XSW",
+      "XMLDSig",
+      "SSO"
     ]
   },
   {
@@ -876,19 +876,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "SAML EntityID, ACS URL, and Metadata Exchange",
     "category": "Identity Providers",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: SAML EntityID, ACS URL, and Metadata Exchange. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of SAML EntityID, ACS URL, and Metadata Exchange:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain the roles of SAML EntityID, Assertion Consumer Service (ACS) URL, and Metadata XML during IdP-SP federation setup.",
+    "answer": "Core SAML Federation Primitives:\n- EntityID: Globally unique URI identifying an IdP or Service Provider (used as `<Issuer>` and `<Audience>`).\n- ACS URL (Assertion Consumer Service): The SP endpoint receiving the HTTP POST SAML Response from the user's browser.\n- Metadata XML: Signed XML descriptor exchanging EntityIDs, ACS URLs, SLO URLs, and X.509 signing certificates.\n\nSecurity Checks at SP:\n1. Validate `<AudienceRestriction>` matches SP's exact EntityID (prevents cross-SP assertion replay).\n2. Validate `Recipient` attribute on `<SubjectConfirmationData>` matches the exact ACS URL receiving the POST.\n3. Verify `InResponseTo` matches a server-stored AuthnRequest ID for SP-initiated flows (prevents unsolicited CSRF/replay).",
     "keyPoints": [
-      "Core security concept for SAML EntityID, ACS URL, and Metadata Exchange",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "EntityID uniquely identifies each IdP and SP for Audience validation",
+      "ACS URL receives the browser-posted SAML assertion",
+      "Validating Audience, Recipient, and InResponseTo stops cross-SP replay",
+      "Signed Metadata XML automates safe X.509 signing key rotation"
     ],
     "tags": [
-      "Security",
-      "Identity Providers",
-      "IAM",
-      "Compliance"
+      "SAML",
+      "SSO",
+      "Federation",
+      "Identity Providers"
     ]
   },
   {
@@ -896,19 +896,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Auth0 Machine-to-Machine Token Quota and Rate Limiting",
     "category": "Identity Providers",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Auth0 Machine-to-Machine Token Quota and Rate Limiting. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Auth0 Machine-to-Machine Token Quota and Rate Limiting:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why do naive microservices exhaust Auth0 / IdP M2M token quotas, and how do you architect high-scale Client Credentials caching safely?",
+    "answer": "The Anti-Pattern:\nMicroservices calling `POST /oauth/token` (`grant_type=client_credentials`) on every outbound HTTP request burn through monthly M2M token quotas and hit IdP rate limits (HTTP 429) during traffic spikes.\n\nProduction Architecture:\n1. Distributed Token Cache: Cache the M2M access token in memory + Redis keyed by `(client_id, audience, sorted_scopes)`.\n2. Proactive Refresh Buffer: Refresh asynchronously when remaining TTL < 15% (or `exp - 120s`) using single-flight locking (`singleflight` / distributed mutex) so 1,000 concurrent pods don't stampede `/oauth/token` simultaneously.\n3. Token Exchange / Service Mesh: Prefer SPIFFE/SPIRE mTLS or gateway-minted short tokens for east-west calls rather than external IdP M2M tokens on every hop.",
     "keyPoints": [
-      "Core security concept for Auth0 Machine-to-Machine Token Quota and Rate Limiting",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Never request a fresh M2M token per outbound API call",
+      "Cache M2M tokens by (client_id, audience, scopes) with proactive pre-expiry refresh",
+      "Use single-flight / mutex locks to prevent thundering-herd token refreshes",
+      "Consider mesh mTLS (SPIFFE) for high-frequency internal service-to-service traffic"
     ],
     "tags": [
-      "Security",
-      "Identity Providers",
-      "IAM",
-      "Compliance"
+      "M2M",
+      "Auth0",
+      "Caching",
+      "Rate Limiting"
     ]
   },
   {
@@ -916,19 +916,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Auth0 Custom Database Connections and Password Migration",
     "category": "Identity Providers",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Auth0 Custom Database Connections and Password Migration. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Auth0 Custom Database Connections and Password Migration:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does lazy (trickle) password migration work when migrating millions of users from a legacy database to a modern Identity Provider like Auth0?",
+    "answer": "Lazy (Trickle) Migration Architecture:\nInstead of forcing millions of users to reset passwords on day one (high churn) or exporting legacy hashes (if using weak/custom hashing):\n1. Configure two scripts in the IdP Custom Database Connection: `Login` and `GetUser`.\n2. On user login, IdP checks its native store first. If absent, it invokes `Login(email, password)` against the legacy auth API over mTLS.\n3. Legacy system verifies the password against its old hash, returns the user profile, and IdP transparently stores the user + re-hashes the plaintext password with modern bcrypt/Argon2id in the IdP store.\n4. Subsequent logins authenticate purely against the IdP. After a cutoff window (e.g. 6 months), remaining inactive users receive a password-reset flow.",
     "keyPoints": [
-      "Core security concept for Auth0 Custom Database Connections and Password Migration",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Lazy migration transparently re-hashes passwords on next successful login",
+      "Eliminates mass password-reset friction while upgrading weak legacy hashes",
+      "Requires Login and GetUser scripts over secure mTLS to legacy backend",
+      "Bulk import + forced reset handles long-tail inactive accounts after migration window"
     ],
     "tags": [
-      "Security",
-      "Identity Providers",
+      "Auth0",
+      "Password Migration",
       "IAM",
-      "Compliance"
+      "Legacy Modernization"
     ]
   },
   {
@@ -936,19 +936,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Social Login Integration (Google, Apple, GitHub) Architecture",
     "category": "Identity Providers",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Social Login Integration (Google, Apple, GitHub) Architecture. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Social Login Integration (Google, Apple, GitHub) Architecture:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What security risks arise when linking social login providers (Google, Apple, GitHub) to existing email/password accounts?",
+    "answer": "Key Risk \u2014 Pre-Account Takeover via Unverified Email Linking:\nIf an attacker creates a password account with `victim@company.com` (without verifying email) and your backend auto-links accounts purely on matching email when the victim later clicks 'Sign in with Google', the attacker retains password access to the victim's Google-linked account!\n\nSafe Linking Rules:\n1. Only auto-link when BOTH the existing account AND the social provider assert `email_verified: true` (never auto-link on unverified claims; GitHub/some providers may expose unverified secondary emails).\n2. Better: Require explicit user confirmation + re-authentication of the existing account before merging identities.\n3. Key identities by immutable `(provider, provider_sub)` tuple, not email.",
     "keyPoints": [
-      "Core security concept for Social Login Integration (Google, Apple, GitHub) Architecture",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Never auto-link social logins to unverified local accounts (prevents pre-account takeover)",
+      "Verify email_verified=true from trusted providers before considering linking",
+      "Require explicit authentication of the primary account before merging providers",
+      "Store immutable (provider, sub) pairs as primary federated identifiers"
     ],
     "tags": [
-      "Security",
-      "Identity Providers",
-      "IAM",
-      "Compliance"
+      "Social Login",
+      "OIDC",
+      "Account Linking",
+      "IAM"
     ]
   },
   {
@@ -956,19 +956,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Sign in with Apple: Private Relay and Form POST Callback",
     "category": "Identity Providers",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Sign in with Apple: Private Relay and Form POST Callback. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Sign in with Apple: Private Relay and Form POST Callback:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain Sign in with Apple's architectural quirks: `response_mode=form_post`, first-login-only user names, and Private Email Relay routing.",
+    "answer": "Architectural Specifics:\n1. `response_mode=form_post`: When requesting `name` or `email` scopes, Apple requires `form_post` (browser POSTs `code` and `id_token` to your callback URL). Note that `SameSite=Strict` cookies are NOT sent on cross-site POST callbacks\u2014use `SameSite=Lax` or state stored carefully with `SameSite=None; Secure` for the transient OAuth state cookie.\n2. Name Sent Once: Apple sends the user's `name` JSON ONLY on the very first authorization! Persist it immediately in your database.\n3. Private Email Relay: Users may choose `@privaterelay.appleid.com`. Outbound emails from your domain must pass SPF/DKIM and originate from an Apple-registered sender domain in Apple Developer Console, or Apple drops the email.",
     "keyPoints": [
-      "Core security concept for Sign in with Apple: Private Relay and Form POST Callback",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Requires response_mode=form_post when requesting name/email scopes",
+      "SameSite=Strict cookies break cross-origin form_post OAuth callbacks",
+      "User name is delivered only on first consent and must be persisted immediately",
+      "Private Relay requires verified sender domains with valid SPF/DKIM"
     ],
     "tags": [
-      "Security",
-      "Identity Providers",
-      "IAM",
-      "Compliance"
+      "Sign in with Apple",
+      "OIDC",
+      "Cookies",
+      "IAM"
     ]
   },
   {
@@ -976,19 +976,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Session Timeout Strategies: Idle Timeout vs Absolute Timeout",
     "category": "Identity Providers",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Session Timeout Strategies: Idle Timeout vs Absolute Timeout. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Session Timeout Strategies: Idle Timeout vs Absolute Timeout:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Contrast Idle Session Timeout and Absolute Session Timeout. What values and enforcement patterns apply to standard consumer apps vs banking/admin portals?",
+    "answer": "Definitions:\n- Idle (Inactivity) Timeout: Ends session if no user activity occurs for `T_idle` (e.g. 15m in banking, 30-60m in enterprise SaaS, 7-30d in consumer mobile via refresh tokens).\n- Absolute Timeout: Hard upper bound `T_abs` from initial authentication regardless of activity (e.g. 8-12h for high-security admin/banking, forcing fresh MFA).\n\nImplementation:\nTrack `auth_time` (immutable) and `last_activity` (sliding) in server-side session store / Redis. Avoid refreshing `last_activity` on background polling endpoints (`/notifications/poll`)\u2014only refresh on intentional user actions.",
     "keyPoints": [
-      "Core security concept for Session Timeout Strategies: Idle Timeout vs Absolute Timeout",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Idle timeout closes abandoned sessions; absolute timeout bounds total session exposure",
+      "Do not let background polling keep idle sessions alive indefinitely",
+      "Track immutable auth_time to enforce hard re-authentication limits",
+      "High-assurance operations (banking, admin) require tighter idle and absolute bounds"
     ],
     "tags": [
-      "Security",
-      "Identity Providers",
+      "Session Management",
       "IAM",
-      "Compliance"
+      "Compliance",
+      "Security"
     ]
   },
   {
@@ -996,19 +996,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Multi-Tenant Organization Switching in B2B SaaS",
     "category": "Access Control",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Multi-Tenant Organization Switching in B2B SaaS. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Multi-Tenant Organization Switching in B2B SaaS:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do you design secure organization switching for a B2B SaaS user who belongs to multiple customer tenants with different roles in each?",
+    "answer": "Architecture:\n1. Tenant-Scoped Tokens: Do NOT pack roles for 50 organizations into one giant JWT. Issue a token scoped to ONE active `org_id` and its specific roles/permissions.\n2. Org Switching Flow: User selects Org B -> client triggers silent OIDC refresh / token exchange specifying `organization=org_b` -> IdP verifies user's active membership in Org B and mints a fresh `org_b`-scoped token.\n3. Tenant Isolation Enforcement: API Gateway validates `jwt.org_id == path_or_header_org_id`, and PostgreSQL Row-Level Security (RLS) / mandatory `WHERE org_id = :jwt_org_id` prevents cross-tenant data leakage even on developer bugs.",
     "keyPoints": [
-      "Core security concept for Multi-Tenant Organization Switching in B2B SaaS",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Scope each access token to a single active org_id rather than all memberships",
+      "Re-issue tokens via IdP verification when switching organizations",
+      "Enforce tenant isolation at API Gateway AND database layer (PostgreSQL RLS)",
+      "Never trust client-supplied org_id headers without matching against JWT claims"
     ],
     "tags": [
-      "Security",
-      "Access Control",
-      "IAM",
-      "Compliance"
+      "Multi-Tenancy",
+      "B2B SaaS",
+      "OAuth2",
+      "RLS"
     ]
   },
   {
@@ -1016,19 +1016,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Hierarchical RBAC with Role Inheritance",
     "category": "Access Control",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Hierarchical RBAC with Role Inheritance. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Hierarchical RBAC with Role Inheritance:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do you implement Hierarchical RBAC with role inheritance cleanly without introducing cyclic privileges or excessive lookup latency?",
+    "answer": "Model:\nRoles form a Directed Acyclic Graph (DAG): `SuperAdmin -> OrgAdmin -> TeamLead -> Viewer`, where higher roles inherit permissions of lower roles.\n\nImplementation & Safeguards:\n1. Cycle Prevention: Validate on role-edge insertion using DFS/topological check so circular inheritance (`A -> B -> A`) is rejected.\n2. Read-Time Speed: Precompute the transitive closure (flattened effective permission set per role) on role-policy write and cache it in Redis / OPA memory (`O(1)` lookup at request time).\n3. Separation of Duties (SoD): Explicitly enforce mutual-exclusion constraints (e.g. `PaymentCreator` cannot inherit `PaymentApprover`) to satisfy financial audit controls.",
     "keyPoints": [
-      "Core security concept for Hierarchical RBAC with Role Inheritance",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Model role inheritance as a DAG and reject cycles on policy updates",
+      "Materialize transitive permission closures at write time for O(1) runtime checks",
+      "Enforce Separation of Duties constraints to block toxic role combinations",
+      "Prefer flat scopes or ABAC if hierarchy depth grows unmanageable"
     ],
     "tags": [
-      "Security",
-      "Access Control",
-      "IAM",
-      "Compliance"
+      "RBAC",
+      "Authorization",
+      "DAG",
+      "IAM"
     ]
   },
   {
@@ -1036,19 +1036,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Fine-Grained Scopes vs Coarse-Grained Roles",
     "category": "Access Control",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Fine-Grained Scopes vs Coarse-Grained Roles. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Fine-Grained Scopes vs Coarse-Grained Roles:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "When should an API enforce OAuth `scopes` versus user `roles` or `permissions`? Explain the difference between delegated client authority and user authority.",
+    "answer": "Key Distinction:\n- OAuth Scopes (`read:invoices`, `write:payments`): Bound the maximum delegated authority granted to a CLIENT application by a user (e.g. a third-party accounting app gets `read:invoices` even if the user is an Admin).\n- Roles / Permissions (`Admin`, `invoices:approve`): Represent the USER's own authority inside the system.\n\nEffective Authorization Rule:\n`Effective_Access = Intersection(Client_Scopes, User_Permissions)`.\nA microservice MUST check BOTH: does the token carry the required scope AND does the user hold permission on the target resource? Avoid creating hundreds of micro-scopes inside JWTs that cause HTTP 431 header-size overflows.",
     "keyPoints": [
-      "Core security concept for Fine-Grained Scopes vs Coarse-Grained Roles",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Scopes constrain what the client app may do on the user's behalf",
+      "Roles/permissions define what the authenticated user is allowed to do",
+      "Effective access is the intersection of token scopes and user permissions",
+      "Keep JWT scope lists bounded to avoid HTTP header size bloat"
     ],
     "tags": [
-      "Security",
-      "Access Control",
-      "IAM",
-      "Compliance"
+      "OAuth2",
+      "Scopes",
+      "RBAC",
+      "API Security"
     ]
   },
   {
@@ -1056,19 +1056,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Dynamic Authorization with External Attribute Fetching (PIP)",
     "category": "Access Control",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Dynamic Authorization with External Attribute Fetching (PIP). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Dynamic Authorization with External Attribute Fetching (PIP):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "When evaluating ABAC/OPA policies requires live external state (e.g. subscription status, fleet limits), how do you design the Policy Information Point (PIP) without hurting P99 latency?",
+    "answer": "The Bottleneck:\nIf OPA calls 3 microservices synchronously during every API request, P99 latency spikes and availability drops.\n\nPIP Patterns (Fast to Slow):\n1. Push-Based Bundle / CDC Sync (Fastest, <1ms): Stream attribute changes (via Kafka/Debezium) into OPA's local in-memory data store or a sidecar Redis.\n2. Short-Lived Attribute Tokens / Claims: Embed stable attributes in short-lived JWTs.\n3. Cached Pull with Stale-While-Revalidate: If live external lookup is mandatory (e.g. real-time fraud lock), cache in local Redis with short TTL and fail-closed on critical denials.",
     "keyPoints": [
-      "Core security concept for Dynamic Authorization with External Attribute Fetching (PIP)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Push attribute updates via CDC/Kafka into OPA memory to avoid network hops on authz",
+      "Sidecar caching keeps policy decision latency under 1ms",
+      "Define explicit fail-open vs fail-closed rules if an external PIP is unreachable",
+      "Avoid embedding fast-changing mutable state in long-lived JWTs"
     ],
     "tags": [
-      "Security",
-      "Access Control",
-      "IAM",
-      "Compliance"
+      "ABAC",
+      "OPA",
+      "PIP",
+      "Latency"
     ]
   },
   {
@@ -1076,19 +1076,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Horizontal vs Vertical Privilege Escalation",
     "category": "Access Control",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Horizontal vs Vertical Privilege Escalation. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Horizontal vs Vertical Privilege Escalation:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Differentiate Horizontal and Vertical Privilege Escalation with concrete API examples and systematic automated testing strategies.",
+    "answer": "1. Horizontal Privilege Escalation (BOLA / IDOR):\nUser A accesses User B's resources at the SAME privilege level (e.g. `GET /orders/1002` owned by User B instead of `/orders/1001`).\n2. Vertical Privilege Escalation (BFLA):\nA standard user invokes privileged functionality reserved for higher roles (e.g. `POST /api/admin/promote` missing role middleware).\n\nMitigation & Testing:\n- Centralize authorization middleware (fail-closed default-deny on all routes).\n- Scope all DB queries by authenticated `user_id`/`tenant_id`.\n- Write automated integration tests running every endpoint with User A's token against User B's IDs and low-privilege tokens against admin routes.",
     "keyPoints": [
-      "Core security concept for Horizontal vs Vertical Privilege Escalation",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Horizontal escalation accesses peer users' data at the same role level",
+      "Vertical escalation accesses higher-privilege admin functions",
+      "Enforce default-deny authorization middleware and tenant-scoped DB queries",
+      "Verify both in CI via cross-tenant and cross-role integration test suites"
     ],
     "tags": [
-      "Security",
-      "Access Control",
-      "IAM",
-      "Compliance"
+      "Authorization",
+      "BOLA",
+      "BFLA",
+      "OWASP"
     ]
   },
   {
@@ -1096,19 +1096,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Principle of Least Privilege in Microservice IAM",
     "category": "Access Control",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Principle of Least Privilege in Microservice IAM. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Principle of Least Privilege in Microservice IAM:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do you apply the Principle of Least Privilege across microservice-to-microservice communication, cloud IAM roles, and database users?",
+    "answer": "Four Enforcement Layers:\n1. Service Identity: Assign a dedicated Workload Identity / ServiceAccount per microservice\u2014never share a single wildcard IAM role across a cluster.\n2. Scoped Cloud Permissions: Grant exact resource ARNs and actions (`s3:GetObject` on `arn:aws:s3:::invoices-prod/*`, never `s3:*` on `*`).\n3. Database Least Privilege: App runtime user gets `SELECT, INSERT, UPDATE` only on needed tables\u2014DDL (`DROP/ALTER`) restricted to CI migration role.\n4. East-West Service Mesh: Istio/Envoy `AuthorizationPolicy` explicitly allowlists which callers may hit each internal endpoint.",
     "keyPoints": [
-      "Core security concept for Principle of Least Privilege in Microservice IAM",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Give every microservice its own dedicated IAM identity and scoped permissions",
+      "Separate runtime DB credentials from schema-migration DDL roles",
+      "Enforce service-to-service allowlists using Service Mesh AuthorizationPolicies",
+      "Audit unused IAM permissions continuously via access analyzer tools"
     ],
     "tags": [
-      "Security",
-      "Access Control",
+      "Least Privilege",
       "IAM",
-      "Compliance"
+      "Microservices",
+      "Cloud Security"
     ]
   },
   {
@@ -1116,19 +1116,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Bot Protection: Turnstile vs reCAPTCHA v3 vs hCaptcha",
     "category": "Account Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Bot Protection: Turnstile vs reCAPTCHA v3 vs hCaptcha. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Bot Protection: Turnstile vs reCAPTCHA v3 vs hCaptcha:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Compare invisible/managed bot challenges (Cloudflare Turnstile, Google reCAPTCHA v3, hCaptcha) for protecting login, signup, and password-reset endpoints.",
+    "answer": "Comparison:\n- reCAPTCHA v3: Scores 0.0-1.0 passively using behavioral telemetry; relies heavily on Google tracking cookies and raises GDPR concerns in Europe.\n- hCaptcha: Privacy-focused, supports visual challenges and enterprise passive modes; good fallback when challenge puzzles are acceptable.\n- Cloudflare Turnstile: Privacy-preserving (no cross-site ad cookies), runs non-interactive JS proof-of-work + browser/TLS attestation, falling back to a minimal widget only on suspicious clients.\n\nCritical Implementation Rule: ALWAYS verify the challenge `token` server-side via the provider's `/siteverify` API (checking `success`, `hostname`, `action`, and single-use `token` replay) before processing signup/login.",
     "keyPoints": [
-      "Core security concept for Bot Protection: Turnstile vs reCAPTCHA v3 vs hCaptcha",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Always verify captcha tokens server-side including hostname and action claims",
+      "Turnstile avoids ad-tracking cookies, easing GDPR compliance in EU deployments",
+      "Enforce single-use token validation to stop captcha-harvesting token replay",
+      "Combine bot challenges with rate limiting and disposable email checks"
     ],
     "tags": [
-      "Security",
-      "Account Security",
-      "IAM",
-      "Compliance"
+      "Bot Protection",
+      "Turnstile",
+      "reCAPTCHA",
+      "Account Security"
     ]
   },
   {
@@ -1136,19 +1136,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Proof of Work (PoW) Computational Challenges for Anti-Bot",
     "category": "Account Security",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Proof of Work (PoW) Computational Challenges for Anti-Bot. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Proof of Work (PoW) Computational Challenges for Anti-Bot:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do Proof-of-Work (PoW) challenges throttle credential stuffing and scraping without hurting legitimate users or relying on third-party CAPTCHAs?",
+    "answer": "Mechanics (Hashcash / Challenge-Response):\n1. Server issues a signed, short-lived challenge `(nonce, difficulty D, expires_at)` to suspicious or high-rate clients.\n2. Client browser (via WebAssembly / WebCrypto Worker) searches for integer `counter` such that `SHA256(nonce + counter)` starts with `D` leading zero bits.\n3. Server verifies `SHA256(nonce + counter)` in a single `O(1)` hash check and marks `nonce` as spent in Redis.\n\nTrade-offs: Legitimate single logins take ~100-300ms on a normal CPU, whereas an attacker attempting 1M credential-stuffing requests faces prohibitive CPU cost. Dynamic difficulty `D` scales automatically with threat score.",
     "keyPoints": [
-      "Core security concept for Proof of Work (PoW) Computational Challenges for Anti-Bot",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Client solves a CPU-bound partial hash collision; server verifies in O(1)",
+      "Dramatically increases attacker compute cost during credential stuffing spikes",
+      "Must use signed, single-use, short-lived nonces to prevent precomputation/replay",
+      "Adapts difficulty dynamically based on endpoint risk signals"
     ],
     "tags": [
-      "Security",
-      "Account Security",
-      "IAM",
-      "Compliance"
+      "Proof of Work",
+      "Anti-Bot",
+      "Cryptography",
+      "Account Security"
     ]
   },
   {
@@ -1156,19 +1156,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Account Enumeration Prevention: Unified Error Messages",
     "category": "Account Security",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Account Enumeration Prevention: Unified Error Messages. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Account Enumeration Prevention: Unified Error Messages:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do attackers enumerate registered user emails across login, signup, and password reset flows, and how do you eliminate both message and timing side-channels?",
+    "answer": "Enumeration Vectors:\n1. Distinct Error Messages: 'Email not found' vs 'Incorrect password', or 'Email already registered' on signup.\n2. HTTP Status / Response Size Differences.\n3. Timing Side-Channels: Returning in 5ms when user doesn't exist vs 250ms (bcrypt) when user exists!\n\nComplete Defense:\n- Return uniform responses: `'Invalid email or password'` on login; `'If that email exists, we sent a reset/verification link'` on reset/signup (handling existing accounts via email notification instead of API error).\n- Constant-Time Execution: Always run a dummy bcrypt/Argon2 hash even when the email is not found, and dispatch confirmation emails asynchronously.",
     "keyPoints": [
-      "Core security concept for Account Enumeration Prevention: Unified Error Messages",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Unify error messages, status codes, and response structures across auth endpoints",
+      "Run a dummy password hash when user is missing to close timing side-channels",
+      "Send 'already registered' notices via email on signup instead of exposing in HTTP response",
+      "Pair with rate limiting and bot protection to stop automated probing"
     ],
     "tags": [
-      "Security",
+      "Account Enumeration",
+      "Timing Attack",
       "Account Security",
-      "IAM",
-      "Compliance"
+      "OWASP"
     ]
   },
   {
@@ -1176,19 +1176,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Magic Links (Passwordless Email) Security & Token Lifespans",
     "category": "Account Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Magic Links (Passwordless Email) Security & Token Lifespans. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Magic Links (Passwordless Email) Security & Token Lifespans:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What security pitfalls exist with email Magic Links (e.g. corporate email link scanners consuming tokens, session fixation) and how do you harden them?",
+    "answer": "Common Pitfalls & Mitigations:\n1. Email Security Scanners (Pre-fetching): Enterprise gateways (Proofpoint, Defender) click every URL in incoming emails, consuming one-time magic links before the user! Mitigation: Have the link open a landing page with a `Continue / Sign In` POST button (or JS submit) rather than authenticating directly on HTTP `GET`.\n2. Token Entropy & Storage: Generate >=128-bit CSPRNG token; store only its `SHA-256` hash in Redis with short TTL (5-15m), single-use atomic `GETDEL`.\n3. Cross-Browser / Phishing Guard: Optionally bind magic link to the initiating browser via an `HttpOnly` cookie or require entering a short verification code shown on the login tab.",
     "keyPoints": [
-      "Core security concept for Magic Links (Passwordless Email) Security & Token Lifespans",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Never authenticate directly on GET\u2014corporate link scanners will consume the token",
+      "Require an explicit POST action on the landing page to finalize sign-in",
+      "Store only hashed high-entropy tokens with short 5-15 minute single-use TTLs",
+      "Bind to initiating browser session or OTP code to prevent link forwarding abuse"
     ],
     "tags": [
-      "Security",
-      "Account Security",
-      "IAM",
-      "Compliance"
+      "Passwordless",
+      "Magic Links",
+      "Authentication",
+      "Account Security"
     ]
   },
   {
@@ -1196,19 +1196,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Account Takeover (ATO) Incident Response Runbook",
     "category": "Account Security",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Account Takeover (ATO) Incident Response Runbook. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Account Takeover (ATO) Incident Response Runbook:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Walk through an automated and operational Account Takeover (ATO) detection and containment runbook for an IAM platform.",
+    "answer": "Detection Signals:\nImpossible travel, sudden MFA device removal + email/password change, credential-stuffing spike from anomalous ASNs, or breached credential match.\n\nContainment Runbook:\n1. Immediate Isolation: Revoke all refresh tokens (RFC 7009) and increment `token_version` / kill active sessions in Redis immediately.\n2. Freeze Risky Actions: Block payout/billing/email edits and lock compromised account (`blocked: true` or forced password reset flag).\n3. Forensics & Audit: Snapshot auth logs (IP, User-Agent, `jti`, geo, actions taken during compromise window) before log rotation.\n4. Recovery Verification: Require strong identity re-verification (eID/KYC or trusted backup factor) before unlocking and rotating credentials.",
     "keyPoints": [
-      "Core security concept for Account Takeover (ATO) Incident Response Runbook",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Immediately revoke refresh tokens and invalidate active sessions across all devices",
+      "Lock high-risk mutations (email change, payouts) on anomalous MFA/credential changes",
+      "Preserve immutable forensic logs (IP, jti, device fingerprint) during containment",
+      "Require verified out-of-band identity proofing before restoring account access"
     ],
     "tags": [
-      "Security",
-      "Account Security",
+      "ATO",
+      "Incident Response",
       "IAM",
-      "Compliance"
+      "Account Security"
     ]
   },
   {
@@ -1216,19 +1216,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "SMS Toll Fraud (Artificially Inflated Traffic / AIT)",
     "category": "Account Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: SMS Toll Fraud (Artificially Inflated Traffic / AIT). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of SMS Toll Fraud (Artificially Inflated Traffic / AIT):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What is SMS Toll Fraud / Artificially Inflated Traffic (AIT), and how do you prevent attackers from draining SMS OTP budgets?",
+    "answer": "The Attack:\nFraudsters collude with rogue telecom aggregators or premium-rate numbers, triggering thousands of SMS OTP requests from your signup/login page to high-cost international prefixes\u2014splitting the per-SMS termination fees.\n\nDefenses:\n1. Risk-Based Geo Filtering: Restrict SMS OTP to supported country codes; require extra scrutiny/CAPTCHA on high-cost or anomalous prefixes.\n2. Strict Multi-Layer Rate Limits: Limit OTP sends per phone number (e.g. 3/15m), per IP/subnet, and per device fingerprint with exponential cooldowns.\n3. Bot Protection Before SMS Dispatch: Enforce Turnstile/PoW BEFORE calling Twilio/SMS gateway.\n4. Anomaly Circuit Breakers & Phasing Out SMS: Alert on sudden spikes in SMS volume/conversion-rate drop (`SMS sent vs OTP verified < 20%`), and prefer Passkeys/TOTP/WhatsApp.",
     "keyPoints": [
-      "Core security concept for SMS Toll Fraud (Artificially Inflated Traffic / AIT)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "AIT generates bogus OTP sends to split inflated international SMS termination fees",
+      "Enforce bot verification and strict per-phone/IP rate limits before calling SMS APIs",
+      "Monitor SMS-sent-to-OTP-verified conversion ratio to detect automated toll pumping",
+      "Migrate users from SMS OTP to Passkeys or TOTP authenticators"
     ],
     "tags": [
-      "Security",
-      "Account Security",
-      "IAM",
-      "Compliance"
+      "SMS Fraud",
+      "AIT",
+      "OTP",
+      "Account Security"
     ]
   },
   {
@@ -1236,19 +1236,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Brute Force Lockout: Progressive Delays vs Account Lockout",
     "category": "Account Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Brute Force Lockout: Progressive Delays vs Account Lockout. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Brute Force Lockout: Progressive Delays vs Account Lockout:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why is hard account lockout after N failed passwords dangerous in public-facing apps, and how do progressive delays + risk controls solve it?",
+    "answer": "Problem with Hard Account Lockout:\nIf an attacker knows 10,000 customer emails and sends 5 wrong passwords for each, hard lockout causes a mass self-inflicted Denial of Service (DoS) against legitimate users and floods support.\n\nBalanced Defense:\n1. Progressive Exponential Backoff / Captcha: Delay or require Turnstile/PoW per `(account, IP)` tuple after 3-5 failures rather than locking the legitimate user out on their trusted device.\n2. IP + Account Partitioned Throttling: Lock out the attacking IP/ASN/device fingerprint aggressively while keeping the user's known trusted device able to log in (with MFA).\n3. Breached-Password Screening + MFA: Eliminates weak/common passwords so brute force fails even without harsh lockouts.",
     "keyPoints": [
-      "Core security concept for Brute Force Lockout: Progressive Delays vs Account Lockout",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Hard account lockouts enable easy Denial-of-Service attacks against known emails",
+      "Partition throttling by (user, IP/device) so trusted devices aren't locked out",
+      "Use progressive delays and adaptive CAPTCHA/MFA step-up on failed attempts",
+      "Pair with leaked-password screening and MFA to neutralize password guessing"
     ],
     "tags": [
-      "Security",
-      "Account Security",
-      "IAM",
-      "Compliance"
+      "Brute Force",
+      "Rate Limiting",
+      "DoS",
+      "Account Security"
     ]
   },
   {
@@ -1256,19 +1256,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Mass Assignment (Over-Posting) Vulnerability and DTO Protection",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Mass Assignment (Over-Posting) Vulnerability and DTO Protection. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Mass Assignment (Over-Posting) Vulnerability and DTO Protection:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain Mass Assignment (Over-Posting / BOPLA) vulnerabilities in REST APIs and how strict DTOs prevent privilege escalation.",
+    "answer": "The Vulnerability:\nA `PATCH /api/users/me` endpoint binds incoming JSON directly to the ORM entity (`User`). If a user sends `{\"name\": \"Alice\", \"role\": \"ADMIN\", \"subscriptionTier\": \"ENTERPRISE\"}`, the ORM persists all fields\u2014granting admin rights.\n\nMitigation:\n1. Dedicated Input DTOs (Allowlisting): Never bind HTTP requests directly to database entities. Map explicit request DTOs (`UpdateProfileRequest { String name; }`) to domain models.\n2. Serializer Strictness: Configure Jackson/Pydantic (`extra='forbid'`) to reject unexpected fields, and avoid auto-binding tools without explicit field allowlists.\n3. Separate Privileged Endpoints: Admin fields (`role`, `isVerified`) live exclusively on `/admin/*` routes gated by admin authorization.",
     "keyPoints": [
-      "Core security concept for Mass Assignment (Over-Posting) Vulnerability and DTO Protection",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Occurs when frameworks auto-bind raw request JSON directly to ORM DB models",
+      "Ranked in OWASP API Security Top 10 as Broken Object Property Level Authorization",
+      "Always use explicit input DTOs with strict field allowlisting",
+      "Separate admin-mutable fields onto dedicated role-protected endpoints"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "Mass Assignment",
+      "BOPLA",
+      "OWASP",
+      "API Security"
     ]
   },
   {
@@ -1276,19 +1276,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "HTTP Request Smuggling (CL.TE / TE.CL)",
     "category": "Web & API Security",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: HTTP Request Smuggling (CL.TE / TE.CL). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of HTTP Request Smuggling (CL.TE / TE.CL):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do HTTP Request Smuggling (`CL.TE` and `TE.CL`) attacks desynchronize reverse proxies and backend servers, and how do you prevent them?",
+    "answer": "Mechanics:\nOccurs when a frontend proxy and backend server disagree on where an HTTP/1.1 request ends because both `Content-Length` (CL) and `Transfer-Encoding: chunked` (TE) are sent.\n- `CL.TE`: Frontend uses `Content-Length` (forwards entire body including smuggled prefix), while backend uses `Transfer-Encoding` (stops at `0\\r\\n\\r\\n` and treats remaining bytes as the start of the NEXT user's request!).\n- Impact: Bypass WAF/auth headers, poison web caches, or hijack other users' requests.\n\nMitigations:\n1. Use HTTP/2 end-to-end between proxy and origin (HTTP/2 uses binary length framing, eliminating CL/TE ambiguity\u2014never downgrade HTTP/2 to ambiguous HTTP/1.1 without strict sanitization).\n2. Reject any request containing both `Content-Length` and `Transfer-Encoding` or malformed headers (RFC 9112) at the edge proxy.",
     "keyPoints": [
-      "Core security concept for HTTP Request Smuggling (CL.TE / TE.CL)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Exploits proxy vs backend disagreement between Content-Length and Transfer-Encoding",
+      "Smuggled bytes prepend to subsequent users' requests, bypassing WAF or stealing sessions",
+      "Use HTTP/2 end-to-end with binary frame lengths to eliminate parsing ambiguity",
+      "Reject requests containing conflicting CL and TE headers per RFC 9112"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "Request Smuggling",
+      "HTTP",
+      "Reverse Proxy",
+      "Web Security"
     ]
   },
   {
@@ -1296,19 +1296,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "XML External Entity (XXE) Injection Prevention",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: XML External Entity (XXE) Injection Prevention. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of XML External Entity (XXE) Injection Prevention:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain how XML External Entity (XXE) injection leads to arbitrary local file disclosure and SSRF, and how to disable it safely.",
+    "answer": "Attack Mechanics:\nXML parsers that process Document Type Definitions (DTDs) allow defining external entities:\n```xml\n<!DOCTYPE foo [ <!ENTITY xxe SYSTEM \"file:///etc/passwd\"> ]>\n<user>&xxe;</user>\n```\nWhen parsed, the XML processor resolves `SYSTEM` URIs\u2014exfiltrating `/etc/passwd`, hitting cloud metadata (`169.254.169.254` SSRF), or triggering Billion Laughs XML-bomb DoS.\n\nMitigation:\n1. Disable DTDs completely in parser configuration (Java `DocumentBuilderFactory`: set `http://apache.org/xml/features/disallow-doctype-decl` to `true`; Python: use `defusedxml` instead of `xml.etree`).\n2. Prefer JSON over XML wherever possible, and remember hidden XML formats like SVG, DOCX, and SAML assertions also require hardened parsers.",
     "keyPoints": [
-      "Core security concept for XML External Entity (XXE) Injection Prevention",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "XXE abuses DTD external entities for local file read, SSRF, and DoS",
+      "Completely disable DOCTYPE declarations and external entity resolution in parsers",
+      "Use hardened libraries like defusedxml in Python or secure SAX/DOM features in Java",
+      "Remember SVGs, DOCX uploads, and SAML XML are common XXE entry points"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "XXE",
+      "XML",
+      "SSRF",
+      "OWASP"
     ]
   },
   {
@@ -1316,19 +1316,20 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Insecure Deserialization (Java, Python Pickle)",
     "category": "Web & API Security",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Insecure Deserialization (Java, Python Pickle). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Insecure Deserialization (Java, Python Pickle):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why does deserializing untrusted binary payloads (Java `ObjectInputStream`, Python `pickle`) lead to Remote Code Execution (RCE), and what are safe alternatives?",
+    "answer": "Why It Causes RCE:\nBinary deserializers reconstruct arbitrary classes and automatically invoke lifecycle hooks (`readObject()` in Java, `__reduce__()` in Python `pickle`) BEFORE type casting! Attackers chain existing classpath classes ('gadget chains' like Commons Collections) to execute `Runtime.exec()` during deserialization.\n\nMitigations:\n1. Never deserialize untrusted input with native object serializers (`pickle`, `ObjectInputStream`, `yaml.load`). Use data-only formats like JSON or Protobuf.\n2. If unavoidable in legacy systems: enforce strict look-ahead `ObjectInputFilter` class allowlists (JEP 290) and sign/MAC serialized blobs with HMAC-SHA256.",
     "keyPoints": [
-      "Core security concept for Insecure Deserialization (Java, Python Pickle)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Lifecycle hooks (readObject / __reduce__) execute during deserialization before type checks",
+      "Attackers chain standard library 'gadget' classes to achieve RCE",
+      "Replace native binary serialization with safe data-only schemas (JSON, Protobuf)",
+      "Apply JEP 290 ObjectInputFilter allowlists or HMAC signatures if legacy binary formats remain"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "Deserialization",
+      "RCE",
+      "Java",
+      "Python",
+      "OWASP"
     ]
   },
   {
@@ -1336,19 +1337,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Subdomain Takeover: Dangling DNS CNAME Records",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Subdomain Takeover: Dangling DNS CNAME Records. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Subdomain Takeover: Dangling DNS CNAME Records:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does a Subdomain Takeover happen via dangling DNS CNAME records, and what impact does it have on cookies, OAuth, and CSP?",
+    "answer": "Mechanics:\nCompany creates `promo.example.com CNAME my-app.herokuapp.com` (or S3/Azure/GitHub Pages). Later, engineers delete the Heroku app or S3 bucket, forgetting to remove the DNS CNAME record. An attacker claims `my-app.herokuapp.com` on the cloud provider and now serves arbitrary content\u2014with valid TLS\u2014from `promo.example.com`!\n\nImpact:\n- Steal wildcard parent-domain cookies (`Domain=.example.com`).\n- Bypass `SameSite` and permissive CORS/CSP rules (`*.example.com`).\n- Abuse OAuth redirect URI wildcards or phishing with a trusted brand domain.\n\nDefense: Delete DNS records BEFORE tearing down cloud resources (automate via Terraform), avoid wildcard cookies/redirect URIs, and scan DNS continuously.",
     "keyPoints": [
-      "Core security concept for Subdomain Takeover: Dangling DNS CNAME Records",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Dangling CNAMEs to deprovisioned cloud resources let attackers claim the target hostname",
+      "Grants attackers a valid TLS origin on your domain, bypassing SameSite and wildcard CORS",
+      "Always remove DNS records before deleting cloud buckets, apps, or CDNs",
+      "Manage DNS and cloud endpoints together via Infrastructure as Code (Terraform)"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "Subdomain Takeover",
+      "DNS",
+      "Cloud Security",
+      "Cookies"
     ]
   },
   {
@@ -1356,19 +1357,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Clickjacking Defense: X-Frame-Options vs CSP frame-ancestors",
     "category": "Web & API Security",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Clickjacking Defense: X-Frame-Options vs CSP frame-ancestors. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Clickjacking Defense: X-Frame-Options vs CSP frame-ancestors:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does Clickjacking trick authenticated users into clicking hidden buttons, and why does `CSP frame-ancestors` supersede `X-Frame-Options`?",
+    "answer": "Attack:\nAttacker embeds `https://app.example.com/delete-account` inside a transparent `<iframe>` (`opacity: 0`) overlaid atop a fake prize button on `evil.com`. Victim clicks the prize button but actually clicks the hidden iframe button with their active session.\n\nDefense:\n1. `Content-Security-Policy: frame-ancestors 'none';` (or `'self' https://trusted-partner.com`): Modern standard supporting multiple allowed ancestor origins and validating the full ancestor chain (unlike `X-Frame-Options`).\n2. `X-Frame-Options: DENY` (or `SAMEORIGIN`): Legacy fallback for older browsers.\n3. Pair with `SameSite=Lax/Strict` cookies so cross-site iframes don't receive session cookies by default.",
     "keyPoints": [
-      "Core security concept for Clickjacking Defense: X-Frame-Options vs CSP frame-ancestors",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Clickjacking overlays invisible target iframes over decoy UI elements",
+      "CSP frame-ancestors replaces X-Frame-Options and checks the entire ancestor chain",
+      "Use frame-ancestors 'none' on login, OAuth consent, and sensitive settings pages",
+      "SameSite=Lax/Strict cookies prevent session cookies from loading in third-party iframes"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "Clickjacking",
+      "CSP",
+      "Headers",
+      "Web Security"
     ]
   },
   {
@@ -1376,19 +1377,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "HTTP Strict Transport Security (HSTS) and HSTS Preloading",
     "category": "Web & API Security",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: HTTP Strict Transport Security (HSTS) and HSTS Preloading. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of HTTP Strict Transport Security (HSTS) and HSTS Preloading:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does HSTS protect users from SSL-stripping attacks, and what is the risk of enabling `includeSubDomains` and `preload` prematurely?",
+    "answer": "Mechanics:\nWithout HSTS, a user typing `example.com` initially sends plaintext `http://example.com`, allowing a MiTM attacker on public Wi-Fi to intercept and downgrade ('SSL strip') the connection.\n`Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` instructs browsers to rewrite ALL future `http://` requests to `https://` internally before touching the network and refuse click-through on invalid certs.\n\nPreload & Subdomain Caution:\n`preload` hardcodes the domain into Chrome/Firefox/Safari source code. If any internal subdomain (`intranet.example.com`) lacks valid HTTPS, `includeSubDomains` + `preload` breaks it globally and takes months to undo! Test with small `max-age` first.",
     "keyPoints": [
-      "Core security concept for HTTP Strict Transport Security (HSTS) and HSTS Preloading",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "HSTS forces browsers to upgrade HTTP to HTTPS locally, stopping SSL stripping",
+      "Refuses certificate error bypasses for man-in-the-middle protection",
+      "Test with short max-age before setting 1-2 years and includeSubDomains",
+      "Preloading hardcodes HTTPS into browsers and is slow to reverse"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "HSTS",
+      "TLS",
+      "SSL Stripping",
+      "Web Security"
     ]
   },
   {
@@ -1396,19 +1397,18 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Security Headers: Permissions-Policy and Referrer-Policy",
     "category": "Web & API Security",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Security Headers: Permissions-Policy and Referrer-Policy. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Security Headers: Permissions-Policy and Referrer-Policy:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do `Referrer-Policy` and `Permissions-Policy` HTTP headers protect sensitive URL tokens and limit browser API blast radius?",
+    "answer": "1. `Referrer-Policy`:\nPrevents sensitive path/query parameters (e.g. password reset tokens, OAuth state, internal IDs) from leaking in the HTTP `Referer` header when a user clicks an outbound external link.\nRecommended: `Referrer-Policy: strict-origin-when-cross-origin` (or `no-referrer` on auth pages).\n\n2. `Permissions-Policy`:\nExplicitly disables powerful browser hardware/sensor APIs (camera, microphone, geolocation, payment, USB) unless needed, curbing what embedded third-party scripts or XSS can access:\n`Permissions-Policy: camera=(), microphone=(), geolocation=()`.",
     "keyPoints": [
-      "Core security concept for Security Headers: Permissions-Policy and Referrer-Policy",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Referrer-Policy prevents URL path/query tokens from leaking to third-party sites",
+      "Use no-referrer on sensitive auth/reset pages and strict-origin-when-cross-origin globally",
+      "Permissions-Policy restricts browser APIs like camera, mic, and geolocation",
+      "Reduces the impact of compromised third-party scripts and XSS"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "Security Headers",
+      "Privacy",
+      "Web Security"
     ]
   },
   {
@@ -1416,19 +1416,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "API Rate Limiting by API Key, IP, and Token Claims",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: API Rate Limiting by API Key, IP, and Token Claims. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of API Rate Limiting by API Key, IP, and Token Claims:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why is pure IP-based rate limiting insufficient for enterprise APIs, and how do you layer rate limits across IP, API key, and JWT `sub`/`org_id`?",
+    "answer": "Flaws of IP-Only Rate Limiting:\n- Corporate NATs & mobile CGNATs share 1 IP across thousands of legitimate users (false positives).\n- Botnets rotate residential IPs (false negatives).\n\nLayered Gateway Rate Limiting:\n1. Edge / Unauthenticated Routes (`/login`, `/signup`): Limit by IP/subnet + JA3/TLS fingerprint + email/username bucket.\n2. Authenticated APIs: Limit primarily by verified JWT `sub` (per user) and `org_id` (per tenant) or API Key tier (Free vs Enterprise), preventing noisy-neighbor exhaustion.\n3. Cost-Weighted Quotas: Charge expensive queries (e.g. GraphQL/exports) more tokens than cheap health checks.",
     "keyPoints": [
-      "Core security concept for API Rate Limiting by API Key, IP, and Token Claims",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "IP-only limits penalize corporate/mobile NATs and fail against rotating proxies",
+      "Layer limits across unauthenticated IPs and authenticated sub/org_id/API-key claims",
+      "Use tenant-scoped quotas to prevent noisy-neighbor resource starvation",
+      "Return HTTP 429 with standard Retry-After and RateLimit-* headers"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "Rate Limiting",
+      "API Gateway",
+      "API Security",
+      "DDoS"
     ]
   },
   {
@@ -1436,19 +1436,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "API Versioning and Deprecation Security Risks",
     "category": "Web & API Security",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: API Versioning and Deprecation Security Risks. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of API Versioning and Deprecation Security Risks:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why do deprecated API versions (`v1`) represent a top security risk (OWASP API9: Improper Inventory Management), and how do you retire them safely?",
+    "answer": "The Risk (OWASP API9):\nTeams launch `v2` with strict OAuth2 scopes, DTO validation, and rate limits, while leaving legacy `v1` endpoints running without modern auth checks, WAF rules, or security patches ('zombie APIs'). Attackers simply target `/api/v1/...` directly.\n\nSafe Lifecycle Controls:\n1. Maintain an authoritative API inventory (OpenAPI specs checked into gateway routing).\n2. Enforce sunset timelines via `Deprecation` and `Sunset` HTTP headers + telemetry tracking remaining consumers.\n3. Apply gateway-level security controls uniformly across all active versions, and hard-disable retired routes at the gateway.",
     "keyPoints": [
-      "Core security concept for API Versioning and Deprecation Security Risks",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Legacy API versions often lack modern auth, rate limits, and input validation",
+      "OWASP API9 highlights shadow and zombie APIs as major breach vectors",
+      "Enforce unified gateway security policies and track OpenAPI inventory",
+      "Use Sunset headers, consumer telemetry, and hard gateway cutoffs to retire old versions"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "API Inventory",
+      "OWASP",
+      "API Security",
+      "Lifecycle"
     ]
   },
   {
@@ -1456,19 +1456,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "GraphQL Security: Query Depth Limiting and Introspection Disabling",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: GraphQL Security: Query Depth Limiting and Introspection Disabling. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of GraphQL Security: Query Depth Limiting and Introspection Disabling:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How can attackers exploit GraphQL nested relationships and introspection, and what gateway controls mitigate GraphQL DoS?",
+    "answer": "Attack Vectors:\n1. Circular/Deeply Nested Query DoS: `user { friends { friends { friends { ... } } } }` causes exponential `O(N^d)` database resolver fan-out from one tiny HTTP request.\n2. Introspection Reconnaissance: Leaving `__schema` introspection enabled in production exposes the entire internal data model, mutations, and deprecated admin fields.\n\nMitigations:\n1. Disable introspection in production (`introspection: false`).\n2. Enforce strict Maximum Query Depth (e.g. depth <= 7) AND Query Complexity/Cost Analysis (assign weights to list fields/connections and reject queries exceeding budget before execution).\n3. Use Persisted Queries (allowlist pre-approved query hashes) for first-party apps + DataLoader to eliminate N+1 queries.",
     "keyPoints": [
-      "Core security concept for GraphQL Security: Query Depth Limiting and Introspection Disabling",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Nested GraphQL queries can trigger exponential database resolver fan-out",
+      "Disable __schema introspection in production environments",
+      "Enforce both max query depth and weighted query cost budgets prior to execution",
+      "Persisted queries restrict production clients to an allowlist of vetted queries"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "GraphQL",
+      "DoS",
+      "API Security",
+      "OWASP"
     ]
   },
   {
@@ -1476,19 +1476,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "GraphQL Batching Attacks and Denial of Service",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: GraphQL Batching Attacks and Denial of Service. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of GraphQL Batching Attacks and Denial of Service:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do GraphQL array batching and alias batching bypass standard HTTP rate limiters to enable brute-force and DoS attacks?",
+    "answer": "The Bypass:\nAn API Gateway counting 1 HTTP POST = 1 request allows 10 req/min on `/graphql`. An attacker sends ONE HTTP request containing 1,000 aliased `login` mutations (`m1: login(...) m2: login(...)`) or a JSON array of 1,000 queries\u2014executing 1,000 password guesses in a single request!\n\nDefenses:\n1. Disable or strictly cap array batching (e.g. max 5 operations) and limit maximum aliases per query.\n2. Perform rate limiting and cost accounting INSIDE the GraphQL gateway/parser per operation/field rather than purely per HTTP connection.\n3. Disable query-level mutations on sensitive auth endpoints (prefer dedicated REST endpoints with per-account throttling).",
     "keyPoints": [
-      "Core security concept for GraphQL Batching Attacks and Denial of Service",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Alias and array batching pack thousands of operations into a single HTTP request",
+      "Bypasses naive HTTP-request-count rate limiters for OTP/password brute forcing",
+      "Cap operation batch sizes and alias counts at the GraphQL parser",
+      "Enforce per-resolver cost limits and keep auth mutations outside generic batching"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "GraphQL",
+      "Brute Force",
+      "Rate Limiting",
+      "API Security"
     ]
   },
   {
@@ -1496,19 +1496,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Dependency Confusion and Supply Chain Attacks",
     "category": "Cloud & DevSecOps",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Dependency Confusion and Supply Chain Attacks. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Dependency Confusion and Supply Chain Attacks:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain Dependency Confusion attacks in npm/PyPI/Maven and how to harden CI/CD artifact resolution.",
+    "answer": "Attack Mechanics:\nAn enterprise builds private packages (e.g. `company-auth-utils`) hosted on an internal registry. If developers configure package managers to check both private and public registries, an attacker registers `company-auth-utils` on public npm/PyPI with version `99.9.9`. Package managers pick the higher public version, executing malicious `postinstall` scripts on CI runners and developer laptops!\n\nDefenses:\n1. Scoped Namespaces & Private Registry Proxy: Claim organizational scopes (`@company/*` on npm) and configure internal artifact proxies (Artifactory/Nexus) to block fallback to public registries for internal package prefixes.\n2. Lockfiles & Hash Pinning: Commit `package-lock.json` / `poetry.lock` with integrity SHA hashes and run `npm ci` / `--require-hashes` in CI.",
     "keyPoints": [
-      "Core security concept for Dependency Confusion and Supply Chain Attacks",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Attackers publish high-version public packages matching internal private names",
+      "Configure private artifact proxies to never fall back upstream for internal prefixes",
+      "Claim organization scopes on public registries defensively",
+      "Enforce lockfiles with cryptographic integrity hashes in CI builds"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "Supply Chain",
+      "Dependency Confusion",
+      "CI/CD",
+      "DevSecOps"
     ]
   },
   {
@@ -1516,19 +1516,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Container Image Vulnerability Scanning (Trivy, Grype)",
     "category": "Cloud & DevSecOps",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Container Image Vulnerability Scanning (Trivy, Grype). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Container Image Vulnerability Scanning (Trivy, Grype):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do you integrate container image scanning (Trivy/Grype) into CI/CD and admission control without paralyzing developer velocity?",
+    "answer": "Scanning Pipeline:\n1. Build-Time CI Gate: Scan newly built OCI images (`trivy image --severity HIGH,CRITICAL --ignore-unfixed`) before pushing to production registry. Filtering `--ignore-unfixed` avoids blocking builds on upstream CVEs with no available patch.\n2. Admission Control & Continuous Rescan: Yesterday's clean image may have a newly disclosed zero-day CVE today. Registries (ECR/GAR/Harbor) and Kubernetes admission controllers (Kyverno/OPA) continuously rescan deployed digests and block unverified/stale images.\n3. Signal Triage via VEX / Reachability: Prioritize CVEs in active runtime packages over unused OS utilities.",
     "keyPoints": [
-      "Core security concept for Container Image Vulnerability Scanning (Trivy, Grype)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Scan images in CI before registry push and fail on fixable Critical/High CVEs",
+      "Continuously rescan registry images to catch newly disclosed zero-days post-deploy",
+      "Use --ignore-unfixed and VEX reachability to reduce alert fatigue",
+      "Enforce admission control so unscanned images cannot run in production clusters"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "Trivy",
+      "Container Security",
+      "DevSecOps",
+      "CI/CD"
     ]
   },
   {
@@ -1536,19 +1536,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Immutable Container Infrastructure and Distroless Images",
     "category": "Cloud & DevSecOps",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Immutable Container Infrastructure and Distroless Images. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Immutable Container Infrastructure and Distroless Images:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why are Distroless / scratch container images and read-only root filesystems foundational to cloud-native runtime security?",
+    "answer": "Security Benefits:\n1. Minimal Attack Surface: Standard Ubuntu/Alpine images include `bash`, `curl`, `wget`, `apt`, and `nc`. If an attacker achieves RCE, they immediately use those tools to download payloads and pivot. Distroless images contain ONLY your binary/runtime and minimal CA certs\u2014no shell, no package manager!\n2. Immutable Read-Only Filesystem: Running containers with `readOnlyRootFilesystem: true` and `runAsNonRoot: true` prevents attackers from dropping binaries or modifying application files at runtime.\n3. Ephemeral Remediation: Never SSH into live containers to patch; rebuild and redeploy immutable images via CI/CD.",
     "keyPoints": [
-      "Core security concept for Immutable Container Infrastructure and Distroless Images",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Distroless images strip shells, package managers, and network tools like curl",
+      "Read-only root filesystems block runtime binary drops and tampering",
+      "Always run containers as non-root UIDs with dropped Linux capabilities",
+      "Immutable rebuilds replace in-place patching for deterministic environments"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "Distroless",
+      "Containers",
+      "Kubernetes",
+      "DevSecOps"
     ]
   },
   {
@@ -1556,19 +1556,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Software Bill of Materials (SBOM) and Sigstore Cosign",
     "category": "Cloud & DevSecOps",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Software Bill of Materials (SBOM) and Sigstore Cosign. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Software Bill of Materials (SBOM) and Sigstore Cosign:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do SBOMs (SPDX/CycloneDX) and keyless Sigstore Cosign signatures establish end-to-end software provenance?",
+    "answer": "1. SBOM (Software Bill of Materials):\nMachine-readable inventory (CycloneDX or SPDX JSON) listing every direct and transitive library, version, and license embedded in an artifact. During emergencies like Log4Shell, querying stored SBOMs identifies every affected service in seconds instead of rebuilding repos.\n2. Sigstore Cosign (Artifact Signing):\n- CI builds container image -> signs image digest (`sha256:...`) using short-lived OIDC identity from GitHub Actions via Fulcio CA (no long-lived private signing keys to leak!).\n- Signature + SBOM attestation uploaded to OCI registry and recorded in Rekor transparency log.\n- Kubernetes admission controller (Kyverno/Policy Controller) verifies Cosign signature before allowing pod scheduling.",
     "keyPoints": [
-      "Core security concept for Software Bill of Materials (SBOM) and Sigstore Cosign",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "SBOMs (CycloneDX/SPDX) give instant transitive dependency visibility during zero-day events",
+      "Sigstore Cosign signs OCI digests using ephemeral OIDC identities (keyless signing)",
+      "Rekor provides an immutable transparency log of build signatures",
+      "Cluster admission controllers reject unsigned or tampered container digests"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "SBOM",
+      "Sigstore",
+      "Cosign",
+      "Supply Chain"
     ]
   },
   {
@@ -1576,19 +1576,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Secret Sprawl in Git: Gitleaks and Pre-Commit Hooks",
     "category": "Cloud & DevSecOps",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Secret Sprawl in Git: Gitleaks and Pre-Commit Hooks. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Secret Sprawl in Git: Gitleaks and Pre-Commit Hooks:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why is deleting a committed API key in a follow-up Git commit insufficient, and how do you prevent secret sprawl systematically?",
+    "answer": "Why Deleting Isn't Enough:\nGit commits are immutable snapshots\u2014the secret remains permanently in `git log` history (and forks/caches) unless history is rewritten AND the secret is rotated immediately.\n\nDefense-in-Depth:\n1. Developer Workstation: Pre-commit hooks (`gitleaks`, `trufflehog`, `detect-secrets`) block commits containing high-entropy strings or token patterns locally.\n2. CI/CD & Org-Wide Push Protection: Enable GitHub Secret Scanning / Push Protection server-side (cannot be bypassed with `git commit --no-verify`).\n3. Eliminate Static Secrets: Replace long-lived API keys with OIDC Workload Identity federation and short-lived dynamic secrets.",
     "keyPoints": [
-      "Core security concept for Secret Sprawl in Git: Gitleaks and Pre-Commit Hooks",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Secrets stay in Git history even after deletion; always revoke and rotate immediately",
+      "Pre-commit hooks catch leaks early, while server-side push protection cannot be bypassed",
+      "Tools like Gitleaks combine regex patterns with Shannon entropy checks",
+      "Eliminate static secrets via OIDC federation and dynamic credentials"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "Secrets Management",
+      "Gitleaks",
+      "Git",
+      "DevSecOps"
     ]
   },
   {
@@ -1596,19 +1596,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "HashiCorp Vault Dynamic Database Credentials",
     "category": "Cryptography",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: HashiCorp Vault Dynamic Database Credentials. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of HashiCorp Vault Dynamic Database Credentials:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do HashiCorp Vault Dynamic Secrets eliminate shared static database passwords across microservices?",
+    "answer": "Architecture:\n1. No Shared Passwords: Instead of storing a permanent `DB_PASSWORD` in Kubernetes Secrets, Vault connects to PostgreSQL/MySQL with a privileged admin credential.\n2. Just-in-Time Lease Creation: When a microservice pod starts (authenticating to Vault via Kubernetes ServiceAccount JWT), Vault executes `CREATE USER 'v-k8s-app-9f2a' WITH PASSWORD '...'` on Postgres, returning a unique, short-lived credential (e.g. TTL 1h, max 24h).\n3. Automatic Renewal & Revocation: Vault Agent sidecar renews the lease periodically. When the pod terminates\u2014or during an incident\u2014Vault immediately revokes the dynamic DB user without impacting other pods or requiring restarts.",
     "keyPoints": [
-      "Core security concept for HashiCorp Vault Dynamic Database Credentials",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Generates unique, short-lived DB credentials per pod instance on demand",
+      "Eliminates static shared database passwords in env vars or secret stores",
+      "Supports instant per-instance revocation and clean per-pod audit attribution",
+      "Automated lease renewal via Vault Agent avoids manual rotation downtime"
     ],
     "tags": [
-      "Security",
-      "Cryptography",
-      "IAM",
-      "Compliance"
+      "HashiCorp Vault",
+      "Dynamic Secrets",
+      "PostgreSQL",
+      "Cryptography"
     ]
   },
   {
@@ -1616,19 +1616,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Symmetric vs Asymmetric Encryption Trade-offs (AES vs RSA/ECC)",
     "category": "Cryptography",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Symmetric vs Asymmetric Encryption Trade-offs (AES vs RSA/ECC). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Symmetric vs Asymmetric Encryption Trade-offs (AES vs RSA/ECC):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Compare symmetric (AES-GCM) and asymmetric (RSA, ECC) encryption, and explain why real protocols like TLS use Hybrid Envelope Encryption.",
+    "answer": "Comparison:\n- Symmetric (AES-256-GCM, ChaCha20-Poly1305): Same secret key encrypts and decrypts. Hardware-accelerated (AES-NI), extremely fast (GB/s), requires secure key sharing. Provides confidentiality + integrity (AEAD).\n- Asymmetric (RSA-2048+, ECC P-256 / Curve25519): Public/private key pair solves key distribution and enables digital signatures, but is 100-1000x slower and bounded in payload size.\n\nHybrid Envelope Encryption:\nProtocols like TLS and KMS generate a random ephemeral symmetric Data Encryption Key (DEK) to encrypt bulk data with AES-GCM, then encrypt only the tiny 256-bit DEK using the recipient's asymmetric public key (or ECDHE).",
     "keyPoints": [
-      "Core security concept for Symmetric vs Asymmetric Encryption Trade-offs (AES vs RSA/ECC)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Symmetric AEAD (AES-GCM) is orders of magnitude faster for bulk data encryption",
+      "Asymmetric crypto solves key exchange and enables non-repudiable digital signatures",
+      "Hybrid envelope encryption pairs asymmetric key wrap with fast symmetric bulk encryption",
+      "Always prefer authenticated encryption (AEAD) over unauthenticated modes like AES-CBC/ECB"
     ],
     "tags": [
-      "Security",
       "Cryptography",
-      "IAM",
-      "Compliance"
+      "AES",
+      "ECC",
+      "TLS"
     ]
   },
   {
@@ -1636,19 +1636,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Perfect Forward Secrecy (PFS) in Modern TLS",
     "category": "Cryptography",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Perfect Forward Secrecy (PFS) in Modern TLS. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Perfect Forward Secrecy (PFS) in Modern TLS:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What is Perfect Forward Secrecy (PFS), how does Ephemeral Diffie-Hellman (ECDHE) provide it, and why did TLS 1.3 remove RSA key transport?",
+    "answer": "The Flaw Without PFS (Static RSA Key Transport):\nIf a server uses static RSA key exchange (`RSA_WITH_AES_...`), an adversary can record all encrypted TLS traffic today ('Harvest Now, Decrypt Later'). Years later, if the server's private key is stolen or subpoenaed, the attacker decrypts EVERY historical session!\n\nHow PFS (ECDHE) Fixes It:\nIn TLS 1.3, every connection generates fresh, ephemeral Elliptic Curve Diffie-Hellman (`ECDHE`) key pairs stored strictly in RAM and destroyed immediately after handshake.\n- Server's long-term private key ONLY signs the handshake (authentication), never encrypts the session key.\n- Compromising the long-term private key later cannot derive past ephemeral session keys.",
     "keyPoints": [
-      "Core security concept for Perfect Forward Secrecy (PFS) in Modern TLS",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "PFS guarantees past recorded traffic remains unreadable even if long-term keys leak later",
+      "Achieved via ephemeral ECDHE key pairs discarded immediately after session setup",
+      "TLS 1.3 removed static RSA key transport entirely to mandate PFS",
+      "Long-term server key is used strictly for authentication signatures, not key derivation"
     ],
     "tags": [
-      "Security",
-      "Cryptography",
-      "IAM",
-      "Compliance"
+      "TLS",
+      "PFS",
+      "ECDHE",
+      "Cryptography"
     ]
   },
   {
@@ -1656,19 +1656,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Elliptic Curve Cryptography: ECDSA vs Ed25519",
     "category": "Cryptography",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Elliptic Curve Cryptography: ECDSA vs Ed25519. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Elliptic Curve Cryptography: ECDSA vs Ed25519:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Compare ECDSA (P-256) and Ed25519 (EdDSA). Why is Ed25519 generally considered safer against implementation bugs?",
+    "answer": "Comparison:\n1. ECDSA (NIST P-256 / secp256r1): Widely supported in HSMs, browsers, and JWTs (`ES256`). Critical Footgun: Signing requires a fresh, cryptographically random nonce `k` per signature. If `k` is ever reused or biased across two signatures (famously broke PlayStation 3 and Bitcoin wallets), the private key can be solved algebraically!\n2. Ed25519 (Curve25519 / EdDSA): Uses deterministic nonce derivation (`SHA-512(private_key || message)`), completely eliminating RNG failure risk! Faster constant-time arithmetic, immune to many side-channel attacks, small 32-byte keys and 64-byte signatures.\n\nUsage: Choose Ed25519 (`EdDSA`) for SSH, modern APIs, and Sigstore; use ES256 (P-256) when hardware FIPS-140 HSMs or legacy WebCrypto compatibility requires it.",
     "keyPoints": [
-      "Core security concept for Elliptic Curve Cryptography: ECDSA vs Ed25519",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "ECDSA private keys can be completely recovered if a signing nonce k is reused or weak",
+      "Ed25519 derives nonces deterministically, eliminating RNG nonce-reuse vulnerabilities",
+      "Ed25519 provides faster constant-time operations and resistance to side-channels",
+      "ES256 (P-256) remains standard where legacy HSM or FIPS compliance mandates NIST curves"
     ],
     "tags": [
-      "Security",
-      "Cryptography",
-      "IAM",
-      "Compliance"
+      "ECC",
+      "Ed25519",
+      "ECDSA",
+      "Cryptography"
     ]
   },
   {
@@ -1676,19 +1676,20 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Cryptographic Salt vs Pepper: Storage and Threat Models",
     "category": "Cryptography",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Cryptographic Salt vs Pepper: Storage and Threat Models. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Cryptographic Salt vs Pepper: Storage and Threat Models:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain the distinct security roles of a Salt and a Pepper in password hashing (Argon2id / bcrypt).",
+    "answer": "1. Salt:\n- Unique, random 16+ byte public value generated per user and stored directly alongside the password hash in the database.\n- Purpose: Defeats precomputed Rainbow Tables and ensures two users with `'password123'` produce completely different hashes (forcing attackers to crack each user individually).\n\n2. Pepper:\n- A secret, high-entropy application-wide key stored OUTSIDE the database (e.g. HSM, KMS, or vault env secret), applied via HMAC/keyed Argon2id before or after hashing.\n- Purpose: If an attacker steals the SQL database via SQL injection or backup leak without compromising the app server/KMS, they cannot crack any password hashes offline at all!",
     "keyPoints": [
-      "Core security concept for Cryptographic Salt vs Pepper: Storage and Threat Models",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Salt is unique per user, stored in the DB, and defeats rainbow tables and identical-hash detection",
+      "Pepper is a secret stored outside the database (HSM/KMS) protecting against DB-only leaks",
+      "Use memory-hard Argon2id (or bcrypt) \u2014 never fast SHA-256 hashes \u2014 for passwords",
+      "Storing both salt and pepper in the same DB table defeats the purpose of a pepper"
     ],
     "tags": [
-      "Security",
-      "Cryptography",
-      "IAM",
-      "Compliance"
+      "Passwords",
+      "Salt",
+      "Pepper",
+      "Argon2id",
+      "Cryptography"
     ]
   },
   {
@@ -1696,19 +1697,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Quantum-Resistant Cryptography (Post-Quantum Cryptography)",
     "category": "Cryptography",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Quantum-Resistant Cryptography (Post-Quantum Cryptography). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Quantum-Resistant Cryptography (Post-Quantum Cryptography):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Why do quantum computers threaten RSA and ECC (via Shor's algorithm), and how do NIST PQC standards (ML-KEM / ML-DSA) and hybrid TLS prepare systems today?",
+    "answer": "The Quantum Threat:\n- Shor's Algorithm breaks integer factorization (RSA) and discrete logarithms (ECC/ECDSA/DH) in polynomial time on a sufficiently large fault-tolerant quantum computer.\n- Grover's Algorithm only halves symmetric key strength (so AES-256 remains quantum-safe with 128-bit effective security).\n- Immediate Risk: 'Harvest Now, Decrypt Later' for long-lived confidential data.\n\nNIST PQC Standards & Deployment:\n- Key Encapsulation: **ML-KEM** (formerly CRYSTALS-Kyber, lattice-based).\n- Digital Signatures: **ML-DSA** (Dilithium) and **SLH-DSA** (SPHINCS+).\n- Production Migration: Deploy **Hybrid Key Exchange** (`X25519 + ML-KEM-768` in TLS 1.3), ensuring security holds as long as EITHER classical ECC or PQC remains unbroken.",
     "keyPoints": [
-      "Core security concept for Quantum-Resistant Cryptography (Post-Quantum Cryptography)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Shor's algorithm breaks RSA and ECC; AES-256 remains strong against Grover's algorithm",
+      "Harvest-Now-Decrypt-Later makes PQC migration urgent for long-lived secrets",
+      "NIST standardized ML-KEM (Kyber) for key exchange and ML-DSA (Dilithium) for signatures",
+      "Hybrid TLS (X25519 + ML-KEM) protects against both quantum breakthroughs and new PQC bugs"
     ],
     "tags": [
-      "Security",
-      "Cryptography",
-      "IAM",
-      "Compliance"
+      "Post-Quantum",
+      "PQC",
+      "ML-KEM",
+      "Cryptography"
     ]
   },
   {
@@ -1716,19 +1717,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "SOC 2 Type II Compliance: Trust Services Criteria",
     "category": "Compliance & Privacy",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: SOC 2 Type II Compliance: Trust Services Criteria. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of SOC 2 Type II Compliance: Trust Services Criteria:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Contrast SOC 2 Type I and Type II reports, and explain how engineering teams automate evidence collection for the Trust Services Criteria.",
+    "answer": "Type I vs Type II:\n- Type I: Point-in-time attestation that security controls are properly designed on a specific date.\n- Type II: Operational effectiveness audited over an observation window (typically 6-12 months) proving controls actually ran consistently.\n\nTrust Services Criteria: Security (mandatory), Availability, Processing Integrity, Confidentiality, Privacy.\n\nEngineering Automation:\nIntegrate CI/CD, GitHub branch protections (PR reviews), AWS/GCP IAM configs, HR onboarding/offboarding (SCIM), and vulnerability scans into compliance platforms (Vanta/Drata) so immutable audit evidence is collected continuously instead of scrambling annually.",
     "keyPoints": [
-      "Core security concept for SOC 2 Type II Compliance: Trust Services Criteria",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "SOC 2 Type I checks design at a point in time; Type II audits 6-12 months of execution",
+      "Security (Common Criteria) is mandatory across all SOC 2 audits",
+      "Automate evidence via Git branch protection, SCIM offboarding, and CSPM telemetry",
+      "Access reviews, change management logs, and incident runbooks are core audit artifacts"
     ],
     "tags": [
-      "Security",
-      "Compliance & Privacy",
-      "IAM",
-      "Compliance"
+      "SOC 2",
+      "Compliance",
+      "Auditing",
+      "DevSecOps"
     ]
   },
   {
@@ -1736,19 +1737,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "ISO/IEC 27001 Information Security Management System",
     "category": "Compliance & Privacy",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: ISO/IEC 27001 Information Security Management System. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of ISO/IEC 27001 Information Security Management System:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What is an ISMS under ISO/IEC 27001, and how do engineering controls map to Annex A?",
+    "answer": "ISO/IEC 27001 Overview:\nInternational standard specifying requirements for establishing, implementing, maintaining, and continually improving an Information Security Management System (ISMS) following a risk-based PDCA (Plan-Do-Check-Act) cycle.\n\nEngineering Alignment with Annex A (2022): Organizational, People, Physical, and Technological controls\u2014including identity & access lifecycle (A.5/A.8), cryptography/key management, secure SDLC & vulnerability management, logging/monitoring, backup resilience, and supplier security. Unlike SOC 2's attestation report, ISO 27001 grants formal accredited certification.",
     "keyPoints": [
-      "Core security concept for ISO/IEC 27001 Information Security Management System",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "ISO 27001 certifies a continuous, risk-driven ISMS rather than a one-off checklist",
+      "ISO 27001:2022 groups controls into Organizational, People, Physical, and Technological",
+      "Engineering maps IAM, encryption, secure SDLC, and logging to Annex A controls",
+      "Statement of Applicability (SoA) documents which controls apply and why"
     ],
     "tags": [
-      "Security",
-      "Compliance & Privacy",
-      "IAM",
-      "Compliance"
+      "ISO 27001",
+      "ISMS",
+      "Compliance",
+      "Governance"
     ]
   },
   {
@@ -1756,18 +1757,18 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "PCI-DSS Compliance: Tokenization of Credit Card Numbers",
     "category": "Compliance & Privacy",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: PCI-DSS Compliance: Tokenization of Credit Card Numbers. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of PCI-DSS Compliance: Tokenization of Credit Card Numbers:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does payment tokenization shrink PCI-DSS scope for backend architectures, and how should Cardholder Data Environments (CDE) be isolated?",
+    "answer": "The Scope Problem:\nEvery microservice, database, log pipeline, and Kubernetes node that stores, processes, or transmits raw PANs (Primary Account Numbers) falls inside PCI-DSS audit scope.\n\nTokenization Architecture:\n1. Frontend uses Payment Processor hosted fields / iframe (`Stripe Elements`, `Adyen Drop-in`) so raw card numbers go directly from user browser to the PCI Level-1 Vault\u2014never touching your backend!\n2. Vault returns an opaque surrogate token (`tok_1Nx...` or format-preserving token).\n3. Your microservices, Postgres databases, and analytics pipelines store ONLY the token.\n4. Where a CDE must exist internally, isolate it in a dedicated VPC/subnet with mTLS, strict egress firewalling, HSM-managed keys, and zero-PII logging.",
     "keyPoints": [
-      "Core security concept for PCI-DSS Compliance: Tokenization of Credit Card Numbers",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Tokenization replaces raw PANs with surrogate tokens, shrinking PCI-DSS audit scope",
+      "Hosted payment iframes keep raw card data off merchant API servers entirely",
+      "Never log PANs or CVVs (CVVs must never be stored post-authorization)",
+      "Isolate any remaining CDE in dedicated network segments with strict access controls"
     ],
     "tags": [
-      "Security",
-      "Compliance & Privacy",
-      "IAM",
+      "PCI-DSS",
+      "Tokenization",
+      "FinTech",
       "Compliance"
     ]
   },
@@ -1776,18 +1777,18 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Consent Management Platforms (CMP) and Cookie Banners under GDPR",
     "category": "Compliance & Privacy",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Consent Management Platforms (CMP) and Cookie Banners under GDPR. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Consent Management Platforms (CMP) and Cookie Banners under GDPR:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What are the engineering and legal requirements for a GDPR-compliant Consent Management Platform (CMP) across web and mobile apps?",
+    "answer": "GDPR Consent Requirements:\nConsent must be freely given, specific, informed, unambiguous, and just as easy to withdraw as to grant ('Reject All' must be as prominent as 'Accept All'\u2014no dark patterns).\n\nEngineering Architecture:\n1. Strict Script Blocking: Non-essential analytics/marketing SDKs (GoatCounter/GA4/Meta Pixel) MUST NOT fire or set tracking cookies before explicit consent is recorded.\n2. Versioned Consent Ledger: Store immutable audit records `(user_id/anon_id, legal_doc_version, purpose_ids, granted/revoked, timestamp, jurisdiction)` so backend services can enforce marketing/telemetry consent server-side too.\n3. Consent Propagation: Emit consent-change events via Kafka so CRM, email, and data warehouse pipelines respect opt-outs immediately.",
     "keyPoints": [
-      "Core security concept for Consent Management Platforms (CMP) and Cookie Banners under GDPR",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Consent must be granular, unambiguous, and equally easy to reject or withdraw",
+      "Block non-essential third-party tags and cookies before explicit opt-in",
+      "Persist versioned, timestamped consent audit logs for legal proof",
+      "Propagate consent withdrawals downstream to CRM and analytics pipelines"
     ],
     "tags": [
-      "Security",
-      "Compliance & Privacy",
-      "IAM",
+      "GDPR",
+      "Consent Management",
+      "Privacy",
       "Compliance"
     ]
   },
@@ -1796,19 +1797,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Data Subject Access Requests (DSAR) Automation Pipeline",
     "category": "Compliance & Privacy",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Data Subject Access Requests (DSAR) Automation Pipeline. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Data Subject Access Requests (DSAR) Automation Pipeline:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Design an automated GDPR DSAR pipeline handling Right of Access (export) and Right to Erasure (deletion) across microservices, Kafka, and data warehouses.",
+    "answer": "Challenges:\nUser PII is scattered across PostgreSQL microservices, S3 object stores, BigQuery/Snowflake analytics, and immutable Kafka logs.\n\nAutomated DSAR Architecture:\n1. Identity Verification: Strictly verify requester identity via authenticated session / MFA before fulfilling DSARs (prevents social-engineered data theft!).\n2. Orchestration Workflow (Temporal / Step Functions): Publishes signed `dsar.requested` (`EXPORT` or `DELETE`) event with SLA deadline tracking (30 days under GDPR).\n3. Microservice Handlers: Each domain service owns a DSAR consumer\u2014exporting structured JSON to encrypted S3 (for access) or anonymizing/crypto-shredding user records while preserving statutory financial records (e.g. tax invoices retained under legal obligation override erasure cleanly).",
     "keyPoints": [
-      "Core security concept for Data Subject Access Requests (DSAR) Automation Pipeline",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Verify requester identity rigorously before exporting or deleting PII",
+      "Use saga/workflow orchestration to coordinate all domain services within the 30-day SLA",
+      "Use crypto-shredding or tombstones for immutable event logs and backups",
+      "Handle legal retention exceptions (e.g. tax/AML records) via explicit policy rules"
     ],
     "tags": [
-      "Security",
-      "Compliance & Privacy",
-      "IAM",
-      "Compliance"
+      "GDPR",
+      "DSAR",
+      "Privacy",
+      "Event-Driven"
     ]
   },
   {
@@ -1816,19 +1817,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Data Pseudonymization vs Anonymization under GDPR",
     "category": "Compliance & Privacy",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Data Pseudonymization vs Anonymization under GDPR. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Data Pseudonymization vs Anonymization under GDPR:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain the legal and technical difference between Pseudonymization and Anonymization under GDPR, and why naive hashing fails anonymization.",
+    "answer": "1. Pseudonymization (Still Personal Data under GDPR!):\nReplaces direct identifiers (`name`, `email`) with pseudonyms/tokens (`user_uuid`, HMAC-SHA256 with a secret key). The data CAN be re-identified using additional lookup tables or keys, so full GDPR rules still apply (though it reduces breach risk).\n2. Anonymization (Outside GDPR Scope):\nIrreversibly strips all direct AND indirect identifiers so re-identification is impossible by any reasonable means.\n\nWhy Naive Hashing Fails:\n`SHA256(email)` or `SHA256(phone)` is trivially reversed via dictionary/rainbow attacks over predictable inputs! True anonymization requires k-anonymity (generalizing quasi-identifiers like ZIP + DOB + gender), l-diversity, differential privacy noise, or irreversible aggregation.",
     "keyPoints": [
-      "Core security concept for Data Pseudonymization vs Anonymization under GDPR",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Pseudonymized data remains regulated personal data under GDPR",
+      "Plain SHA-256 hashing of emails/phones is easily reversed and is NOT anonymization",
+      "True anonymization irreversibly prevents re-identification even with auxiliary datasets",
+      "Apply k-anonymity, generalization, and differential privacy for analytics datasets"
     ],
     "tags": [
-      "Security",
-      "Compliance & Privacy",
-      "IAM",
-      "Compliance"
+      "GDPR",
+      "Anonymization",
+      "Pseudonymization",
+      "Privacy"
     ]
   },
   {
@@ -1836,18 +1837,18 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Tamper-Proof Audit Logging with Cryptographic Hashes",
     "category": "Compliance & Privacy",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Tamper-Proof Audit Logging with Cryptographic Hashes. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Tamper-Proof Audit Logging with Cryptographic Hashes:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do you design a tamper-evident audit logging system for financial or IAM operations where even a compromised DB admin cannot silently alter past logs?",
+    "answer": "Design:\n1. Hash-Chained Append-Only Ledger:\nEach audit entry `i` computes `hash_i = SHA256(hash_{i-1} || canonical_payload_i || timestamp_i)`. Modifying or deleting any historical row invalidates every subsequent hash in the chain.\n2. Periodic External Anchoring (Merkle Roots): Every `N` records or 5 minutes, compute a Merkle root of the batch, sign it with an HSM/KMS key, and write the root to an independent WORM store (e.g. AWS S3 Object Lock Compliance Mode / GCP Bucket Lock).\n3. Separation of Duties: Application servers only have append permissions to the log collector; log verification jobs continuously audit chain continuity and alert immediately on mismatches.",
     "keyPoints": [
-      "Core security concept for Tamper-Proof Audit Logging with Cryptographic Hashes",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Hash-chaining links each log entry to its predecessor so silent edits break verification",
+      "Signing periodic Merkle roots and writing to WORM storage prevents truncation attacks",
+      "Enforce strict separation of duties between log writers and storage admins",
+      "Continuously run background auditors to verify cryptographic chain integrity"
     ],
     "tags": [
-      "Security",
-      "Compliance & Privacy",
-      "IAM",
+      "Audit Logging",
+      "Merkle Tree",
+      "WORM",
       "Compliance"
     ]
   },
@@ -1856,19 +1857,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "SIEM Integration: Log Aggregation, Splunk, and Threat Detection",
     "category": "Compliance & Privacy",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: SIEM Integration: Log Aggregation, Splunk, and Threat Detection. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of SIEM Integration: Log Aggregation, Splunk, and Threat Detection:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do SIEM platforms (Splunk, Datadog Cloud SIEM, Microsoft Sentinel) normalize logs and correlate multi-stage attacks?",
+    "answer": "SIEM Pipeline:\n1. Collection & Normalization: Ingest logs from IdPs (Auth0/Okta), CloudTrail, Kubernetes audit logs, WAF, and firewalls into a unified schema (ECS / OCSF) so queries work across vendors.\n2. Enrichment: Tag events with Threat Intel (malicious IPs, Tor nodes), GeoIP, and asset criticality.\n3. Correlation Rules & UEBA:\nInstead of noisy single-event alerts, SIEM rules correlate sequences\u2014e.g. `Impossible Travel Login` -> `New MFA Factor Enrolled` -> `API Key Created` within 10 minutes -> High-Severity PagerDuty alert.\n4. Retention & Forensics: Keep hot searchable indexes for 30-90 days and cold archived logs in S3/GCS for 1-7 years.",
     "keyPoints": [
-      "Core security concept for SIEM Integration: Log Aggregation, Splunk, and Threat Detection",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Normalize heterogeneous security logs into common schemas like OCSF or ECS",
+      "Enrich events with threat intelligence feeds and asset sensitivity context",
+      "Correlate multi-step event sequences rather than alerting on noisy single events",
+      "Maintain immutable cold log retention to support post-incident forensics"
     ],
     "tags": [
-      "Security",
-      "Compliance & Privacy",
-      "IAM",
-      "Compliance"
+      "SIEM",
+      "Threat Detection",
+      "Observability",
+      "Security"
     ]
   },
   {
@@ -1876,19 +1877,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Automated Security Synthetic Checks in CI/CD Pipelines",
     "category": "Cloud & DevSecOps",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Automated Security Synthetic Checks in CI/CD Pipelines. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Automated Security Synthetic Checks in CI/CD Pipelines:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do continuous security synthetic checks validate IAM, TLS, and WAF protections in production and post-deployment pipelines?",
+    "answer": "What Synthetic Security Checks Test:\nUnlike functional uptime pings, security synthetics probe live defenses continuously and after every deploy:\n1. Auth Boundary Probes: Send unauthenticated, expired-JWT, and wrong-audience requests to protected endpoints\u2014assert `401/403` (never `200`/`500`).\n2. Security Header & TLS Checks: Assert `HSTS`, `CSP`, `X-Content-Type-Options`, valid cert expiry (>14 days), and disabled weak TLS 1.0/1.1 ciphers.\n3. WAF & Rate-Limit Canary: Probe harmless test payloads (e.g. dummy SQLi string on a canary route) and verify WAF blocks + alerts fire.\n4. IdP Login Smoke Test: Synthetic headless flow verifies login/token exchange latency and error rates without using real user accounts.",
     "keyPoints": [
-      "Core security concept for Automated Security Synthetic Checks in CI/CD Pipelines",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Security synthetics catch accidental auth-middleware removals or header regressions immediately",
+      "Assert 401/403 on expired, tampered, or missing-scope tokens post-deployment",
+      "Monitor TLS certificate expiry, cipher suites, and CORS policies continuously",
+      "Keep synthetic test credentials isolated in dedicated, least-privilege test tenants"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
+      "Synthetic Checks",
+      "CI/CD",
       "IAM",
-      "Compliance"
+      "DevSecOps"
     ]
   },
   {
@@ -1896,19 +1897,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Security-Event Monitoring: Auth0 Log Streaming to Datadog",
     "category": "Cloud & DevSecOps",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Security-Event Monitoring: Auth0 Log Streaming to Datadog. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Security-Event Monitoring: Auth0 Log Streaming to Datadog:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What identity telemetry signals should be streamed from an IdP (e.g. Auth0) to Datadog/SIEM, and what anomaly alerts should you configure?",
+    "answer": "Architecture:\nUse native EventBridge / HTTP Webhook Log Streaming (push rather than polling `/api/v2/logs` to avoid management API rate limits) into Datadog.\n\nCritical Signals & Alerts:\n1. Authentication Anomalies: Spike in `f` (failed logins) or `fu` (invalid user) indicating credential stuffing or account enumeration.\n2. Rate-Limit & Quota Exhaustion: `limit_wc` / `limit_mu` / `429` events signaling M2M token storm or brute force.\n3. Admin & Config Changes (`sapi`): Alert immediately on new Auth0 Action deployments, connection edits, or admin role grants.\n4. Token & Signup Abuse: Drop in signup-to-verification ratio or spike in blocked disposable-email / breached-password events.",
     "keyPoints": [
-      "Core security concept for Security-Event Monitoring: Auth0 Log Streaming to Datadog",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Use streaming log sinks (EventBridge/Webhook) instead of polling Management APIs",
+      "Alert on spikes in failed logins, rate limits (429), and blocked signup fraud",
+      "Treat any IdP tenant configuration or Action change as a high-priority audit alert",
+      "Build dashboards tracking login latency, token refresh volume, and MFA step-up rates"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "Auth0",
+      "Datadog",
+      "Security Monitoring",
+      "Observability"
     ]
   },
   {
@@ -1916,19 +1917,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Zero Trust Architecture: NIST 800-207 Tenets",
     "category": "Cloud & DevSecOps",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Zero Trust Architecture: NIST 800-207 Tenets. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Zero Trust Architecture: NIST 800-207 Tenets:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain the core tenets of NIST SP 800-207 Zero Trust Architecture and how they translate to cloud-native microservices.",
+    "answer": "Core Principle: 'Never trust, always verify'\u2014network location (being inside a corporate VPN or Kubernetes VPC) grants ZERO implicit trust.\n\nCloud-Native Implementation:\n1. Strong Workload & User Identity: Every request carries BOTH a cryptographically verified user/caller JWT and workload mTLS identity (SPIFFE).\n2. Per-Request Policy Evaluation: Policy Enforcement Points (Envoy/Gateway) + PDP (OPA) authorize every call dynamically using identity, device posture, and context.\n3. Microsegmentation: Default-deny Kubernetes `NetworkPolicies` and VPC security groups limit lateral movement.\n4. Assume Breach: Encrypt all data in transit (mTLS) and at rest, rotate short-lived credentials, and log every decision.",
     "keyPoints": [
-      "Core security concept for Zero Trust Architecture: NIST 800-207 Tenets",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Eliminates implicit trust based on internal network location or VPN access",
+      "Requires explicit authentication and authorization for every request",
+      "Combines workload mTLS (SPIFFE) with user identity (OIDC) and OPA policies",
+      "Limits blast radius via microsegmentation, least privilege, and short-lived credentials"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "Zero Trust",
+      "NIST 800-207",
+      "mTLS",
+      "Architecture"
     ]
   },
   {
@@ -1936,19 +1937,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "API Gateways as Policy Enforcement Points for mTLS",
     "category": "Security & Networking",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: API Gateways as Policy Enforcement Points for mTLS. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of API Gateways as Policy Enforcement Points for mTLS:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does an API Gateway act as a Policy Enforcement Point (PEP) for Mutual TLS (mTLS) in B2B partner APIs and service meshes?",
+    "answer": "mTLS Gateway Architecture:\n1. TLS Handshake & Client Cert Verification: Gateway (Envoy/NGINX/Cloud Load Balancer) presents its server cert AND requests the client's X.509 certificate, validating it against a pinned Partner CA trust store + CRL/OCSP revocation status.\n2. Identity Extraction & Forwarding: Gateway extracts verified client certificate attributes (`SAN`, `CN`, `SHA-256 thumbprint`) and forwards them via trusted internal headers (`X-Forwarded-Client-Cert` / `XFCC`)\u2014stripping any client-supplied `XFCC` headers on ingress!\n3. Policy Enforcement: Gateway / OPA validates that the certificate `CN`/`SAN` matches the OAuth `client_id` before routing upstream.",
     "keyPoints": [
-      "Core security concept for API Gateways as Policy Enforcement Points for mTLS",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Gateway terminates mTLS and verifies client certs against trusted CAs and CRL/OCSP",
+      "Always strip untrusted incoming X-Forwarded-Client-Cert headers at the edge",
+      "Bind extracted certificate identity to OAuth client_id in policy checks",
+      "Decouples TLS certificate parsing from downstream business microservices"
     ],
     "tags": [
-      "Security",
-      "Security & Networking",
-      "IAM",
-      "Compliance"
+      "mTLS",
+      "API Gateway",
+      "PEP",
+      "Envoy"
     ]
   },
   {
@@ -1956,19 +1957,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Content Security Policy (CSP) Bypass via JSONP Endpoints",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Content Security Policy (CSP) Bypass via JSONP Endpoints. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Content Security Policy (CSP) Bypass via JSONP Endpoints:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How can allowlisting broad CDN domains or legacy JSONP endpoints in a `Content-Security-Policy` allow attackers to bypass XSS protections?",
+    "answer": "The Bypass:\nSuppose a site sets `Content-Security-Policy: script-src 'self' https://accounts.google.com https://cdn.jsdelivr.net;`.\nIf `accounts.google.com` or `cdn.jsdelivr.net` hosts ANY legacy JSONP endpoint (`/api?callback=alert(1)//`) or vulnerable JS library (e.g. AngularJS template gadgets), an attacker with an HTML injection flaw writes `<script src=\"https://trusted-cdn.com/jsonp?callback=stealCookies\"></script>`. The browser sees the domain is allowlisted and executes the attacker's JS!\n\nDefense:\nAdopt **Strict CSP** using cryptographic nonces (`'nonce-<random>' 'strict-dynamic'`) + `object-src 'none'; base-uri 'none';` instead of domain allowlists.",
     "keyPoints": [
-      "Core security concept for Content Security Policy (CSP) Bypass via JSONP Endpoints",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Domain-based CSP allowlists can be bypassed via JSONP endpoints or hosted Angular/JS libraries",
+      "Nonce-based Strict CSP ('nonce-...' 'strict-dynamic') eliminates trust in broad CDN domains",
+      "Always include object-src 'none' and base-uri 'none' to prevent gadget fallbacks",
+      "Audit and retire legacy JSONP endpoints across all hosted domains"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "CSP",
+      "XSS",
+      "JSONP",
+      "Web Security"
     ]
   },
   {
@@ -1976,19 +1977,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Subresource Integrity (SRI) for Third-Party CDN Scripts",
     "category": "Web & API Security",
     "difficulty": "Easy",
-    "question": "In-depth security interview analysis of: Subresource Integrity (SRI) for Third-Party CDN Scripts. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Subresource Integrity (SRI) for Third-Party CDN Scripts:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does Subresource Integrity (SRI) protect web applications if a third-party CDN is compromised?",
+    "answer": "Mechanics:\nHTML `<script>` or `<link>` tags include an `integrity` attribute carrying the cryptographic hash of the exact expected file:\n```html\n<script src=\"https://cdn.example.com/lib.min.js\"\n        integrity=\"sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC\"\n        crossorigin=\"anonymous\"></script>\n```\nBefore executing the downloaded script, the browser computes its SHA-384 hash. If the CDN was hacked (like the Polyfill.io supply-chain incident) and the script was altered by even 1 bit, the browser refuses to execute it!\n\nNote: Use pinned version URLs (never `/latest`) with SRI, or self-host third-party assets entirely.",
     "keyPoints": [
-      "Core security concept for Subresource Integrity (SRI) for Third-Party CDN Scripts",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "SRI verifies a cryptographic SHA-256/384/512 hash before executing CDN scripts",
+      "Prevents malicious script injection if an external CDN is compromised",
+      "Requires crossorigin='anonymous' and CORS headers on the CDN response",
+      "Never pair SRI with unpinned /latest URLs that break whenever assets update"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "SRI",
+      "Supply Chain",
+      "CDN",
+      "Web Security"
     ]
   },
   {
@@ -1996,19 +1997,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "API Key Rotation and Scoping Strategies",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: API Key Rotation and Scoping Strategies. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of API Key Rotation and Scoping Strategies:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do you design an API Key system supporting zero-downtime key rotation, least-privilege scoping, and fast leak detection?",
+    "answer": "Design Best Practices:\n1. Prefix + High Entropy + Hashed Storage: Format keys with an identifiable prefix (`sk_live_<random_256bit>`) so scanners (GitHub Secret Scanning) auto-detect leaks. Store ONLY `HMAC-SHA256(key)` or `SHA-256(key)` in the database\u2014never plaintext.\n2. Zero-Downtime Dual-Key Rotation: Support >=2 active keys per client simultaneously with an explicit grace/expiration window so clients deploy the new key before revoking the old key.\n3. Scoping & Restrictions: Bind API keys to specific scopes (`read:metrics`), IP CIDRs, or HTTP referrers, and expose last-used timestamps for safe pruning.",
     "keyPoints": [
-      "Core security concept for API Key Rotation and Scoping Strategies",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Use recognizable prefixes (e.g. sk_live_) to enable automated Git secret scanning",
+      "Store only cryptographic hashes of API keys in the database, never plaintext",
+      "Allow overlapping dual keys during rotation for zero-downtime cutovers",
+      "Restrict keys by scopes, IP allowlists, and mandatory expiration policies"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "API Keys",
+      "Key Rotation",
+      "Secrets",
+      "API Security"
     ]
   },
   {
@@ -2016,19 +2017,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "OAuth 2.0 Security Best Current Practice (BCP) RFC 6819 Update",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: OAuth 2.0 Security Best Current Practice (BCP) RFC 6819 Update. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of OAuth 2.0 Security Best Current Practice (BCP) RFC 6819 Update:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What major changes did the modern OAuth 2.0 Security Best Current Practice (RFC 9700, updating RFC 6819) introduce regarding Implicit Flow, ROPC, and PKCE?",
+    "answer": "Key Mandates of the OAuth 2.0 Security BCP:\n1. Deprecate Implicit Flow (`response_type=token`): Tokens in URL fragments leak via browser history, referrer headers, and XSS. Use Authorization Code + PKCE instead.\n2. Disallow Resource Owner Password Credentials (ROPC): Passing user passwords directly to client apps breaks MFA, SSO, and increases phishing habits.\n3. PKCE Mandatory for ALL Clients: Even confidential clients must use PKCE (S256) to prevent code injection/CSRF.\n4. Exact Redirect URI Matching: No wildcards or partial substring matching.\n5. Sender-Constrained Tokens or Refresh Token Rotation: Use DPoP/mTLS or single-use rotating refresh tokens for public clients.",
     "keyPoints": [
-      "Core security concept for OAuth 2.0 Security Best Current Practice (BCP) RFC 6819 Update",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Deprecates Implicit Flow and Resource Owner Password Credentials (ROPC) grants",
+      "Mandates Authorization Code Flow + PKCE (S256) for both public and confidential clients",
+      "Requires exact string matching for redirect_uri registration (no wildcards)",
+      "Recommends sender-constrained tokens (mTLS/DPoP) or refresh token rotation"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "OAuth2",
+      "Security BCP",
+      "PKCE",
+      "OIDC"
     ]
   },
   {
@@ -2036,19 +2037,20 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "OpenID Foundation Financial-Grade API (FAPI) Profile",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: OpenID Foundation Financial-Grade API (FAPI) Profile. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of OpenID Foundation Financial-Grade API (FAPI) Profile:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What stricter security controls does the Financial-Grade API (FAPI 1.0 / 2.0) profile enforce on top of standard OAuth 2.0 and OIDC?",
+    "answer": "FAPI Controls for High-Value APIs (OpenBanking, Healthcare, Payments):\n1. Sender-Constrained Tokens Mandatory: Access tokens MUST be bound to client keys via mTLS (RFC 8705) or DPoP (RFC 9449)\u2014stolen bearer tokens are useless!\n2. Pushed Authorization Requests (PAR): All auth params pushed over authenticated back-channel.\n3. Signed / Encrypted Requests & Responses: JAR (JWT-Secured Authorization Request) and JARM (JWT-Secured Authorization Response Mode) prevent front-channel tampering.\n4. Strong Crypto & PKCE: PKCE `S256` mandatory; weak TLS/RSA-PKCS1v1.5 banned (`PS256`/`ES256`/`EdDSA` required).",
     "keyPoints": [
-      "Core security concept for OpenID Foundation Financial-Grade API (FAPI) Profile",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Mandates sender-constrained tokens (mTLS or DPoP) to stop bearer token replay",
+      "Requires Pushed Authorization Requests (PAR) and PKCE S256",
+      "Protects front-channel parameters via signed requests (JAR) and responses (JARM)",
+      "Restricts signing algorithms to modern choices like PS256, ES256, and EdDSA"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "FAPI",
+      "OAuth2",
+      "OpenBanking",
+      "mTLS",
+      "DPoP"
     ]
   },
   {
@@ -2056,19 +2058,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Mutual TLS Client Certificate-Bound Access Tokens (RFC 8705)",
     "category": "OAuth 2.0 & OIDC",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Mutual TLS Client Certificate-Bound Access Tokens (RFC 8705). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Mutual TLS Client Certificate-Bound Access Tokens (RFC 8705):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do Mutual TLS Client Certificate-Bound Access Tokens (RFC 8705) prevent stolen bearer token replay attacks?",
+    "answer": "Problem with Bearer Tokens:\nAnyone possessing a standard Bearer JWT can replay it from any machine until it expires.\n\nRFC 8705 Proof-of-Possession:\n1. Client authenticates to `/token` over mTLS using its client X.509 certificate.\n2. Authorization Server computes the SHA-256 thumbprint of the client certificate and embeds it in the JWT `cnf` (confirmation) claim:\n`\"cnf\": { \"x5t#S256\": \"bwc4JK-ESC0...\" }`.\n3. When the client calls a Resource Server over mTLS, the gateway compares `SHA256(presented_tls_cert)` against `jwt.cnf['x5t#S256']`. Even if an attacker steals the JWT, they cannot replay it without the client's TLS private key!",
     "keyPoints": [
-      "Core security concept for Mutual TLS Client Certificate-Bound Access Tokens (RFC 8705)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Binds OAuth access tokens to a specific X.509 certificate thumbprint in the cnf claim",
+      "Resource servers verify presented mTLS cert thumbprint matches token cnf.x5t#S256",
+      "Renders stolen access tokens useless without possession of the client private key",
+      "Standardized in RFC 8705 and core to FAPI high-security deployments"
     ],
     "tags": [
-      "Security",
-      "OAuth 2.0 & OIDC",
-      "IAM",
-      "Compliance"
+      "RFC 8705",
+      "mTLS",
+      "OAuth2",
+      "Zero Trust"
     ]
   },
   {
@@ -2076,19 +2078,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Cross-Origin Opener Policy (COOP) and Cross-Origin Embedder Policy (COEP)",
     "category": "Web & API Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Cross-Origin Opener Policy (COOP) and Cross-Origin Embedder Policy (COEP). Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Cross-Origin Opener Policy (COOP) and Cross-Origin Embedder Policy (COEP):\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What attacks do `COOP` and `COEP` headers mitigate, and why are they required for `SharedArrayBuffer` / high-resolution timers?",
+    "answer": "Threat Model (Spectre / Cross-Origin Leaks):\nIf a malicious page embeds or pops open your authenticated app in the same OS browser process, transient execution side-channels (`Spectre` using high-res timers) or `window.opener` navigation exploits can leak cross-origin memory.\n\nHeaders:\n- `Cross-Origin-Opener-Policy: same-origin` (COOP): Isolates top-level browsing context into its own process group (`window.opener` becomes null across origins, stopping XS-Leaks and tabnabbing).\n- `Cross-Origin-Embedder-Policy: require-corp` (COEP): Prevents loading cross-origin resources unless they explicitly opt in via CORP/CORS.\n- Together (`COOP + COEP`), they enable Cross-Origin Isolation required for `SharedArrayBuffer` (Wasm threads).",
     "keyPoints": [
-      "Core security concept for Cross-Origin Opener Policy (COOP) and Cross-Origin Embedder Policy (COEP)",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "COOP severs window.opener across origins and isolates browser process groups",
+      "COEP ensures embedded cross-origin assets explicitly opt into sharing via CORP/CORS",
+      "Together they mitigate Spectre side-channels and XS-Leaks",
+      "Browser prerequisite for enabling SharedArrayBuffer and WebAssembly multithreading"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "COOP",
+      "COEP",
+      "Spectre",
+      "Browser Security"
     ]
   },
   {
@@ -2096,19 +2098,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "DNS Rebinding Attacks and HTTP Host Header Validation",
     "category": "Web & API Security",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: DNS Rebinding Attacks and HTTP Host Header Validation. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of DNS Rebinding Attacks and HTTP Host Header Validation:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Explain how DNS Rebinding bypasses browser Same-Origin Policy to attack localhost/internal services, and how `Host` header validation stops it.",
+    "answer": "Attack Mechanics:\n1. Victim visits `http://evil.com:8080` (attacker's DNS returns `1.2.3.4` with TTL = 0s).\n2. JS loads on `evil.com:8080`, then pauses 2 seconds and `fetch('/admin')` to the SAME origin `evil.com:8080`.\n3. Browser re-resolves `evil.com`, and attacker's DNS now returns `127.0.0.1` (or `169.254.169.254`)! Because the origin name `evil.com:8080` didn't change, Same-Origin Policy lets JS read internal localhost APIs!\n\nDefenses:\n1. Strict `Host` Header Allowlist: Internal services reject requests whose `Host` header is not `localhost` / expected hostname (`HTTP 400/403`)\u2014because the browser sends `Host: evil.com:8080`!\n2. Require TLS/HTTPS and authentication even on local/internal admin endpoints, plus DNS rebinding filters blocking private RFC1918 answers for public domains.",
     "keyPoints": [
-      "Core security concept for DNS Rebinding Attacks and HTTP Host Header Validation",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "DNS Rebinding swaps a public domain's DNS to 127.0.0.1/internal IPs to bypass SOP",
+      "Validating HTTP Host headers strictly against expected hostnames stops the attack",
+      "Never trust localhost-only binding without authentication and Host validation",
+      "Network firewalls/DNS resolvers should block private IP responses from public domains"
     ],
     "tags": [
-      "Security",
-      "Web & API Security",
-      "IAM",
-      "Compliance"
+      "DNS Rebinding",
+      "Host Header",
+      "SOP",
+      "Web Security"
     ]
   },
   {
@@ -2116,19 +2118,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Credential Dumping Defense: Mimikatz and LSASS Protection",
     "category": "Account Security",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Credential Dumping Defense: Mimikatz and LSASS Protection. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Credential Dumping Defense: Mimikatz and LSASS Protection:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How does credential dumping target LSASS on Windows endpoints, and what modern OS and architectural controls neutralize it?",
+    "answer": "Attack Mechanics:\nOn Windows, `lsass.exe` caches NTLM hashes, Kerberos tickets, and WDigest credentials in memory. Attackers with local admin privileges use tools like Mimikatz to read LSASS memory and move laterally ('Pass-the-Hash' / 'Pass-the-Ticket').\n\nDefenses:\n1. Windows Defender Credential Guard (VBS): Isolates secrets inside a hardware-backed Hyper-V Virtual Secure Mode enclave unreachable even by SYSTEM/Kernel drivers.\n2. Run LSASS as Protected Process Light (`RunAsPPL`) and disable legacy WDigest plaintext caching.\n3. Architectural Mitigation: Eliminate shared local admin passwords (LAPS), use phishing-resistant FIDO2/Cloud Kerberos, and enforce EDR behavioral blocking.",
     "keyPoints": [
-      "Core security concept for Credential Dumping Defense: Mimikatz and LSASS Protection",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "LSASS holds cached domain tickets/hashes vulnerable to memory dumping if unprotected",
+      "Credential Guard isolates secrets in hardware virtualization outside OS kernel reach",
+      "Enable RunAsPPL and disable WDigest plaintext credential caching",
+      "Pair endpoint hardening with LAPS and EDR to block lateral movement"
     ],
     "tags": [
-      "Security",
-      "Account Security",
-      "IAM",
-      "Compliance"
+      "LSASS",
+      "Credential Guard",
+      "Endpoint Security",
+      "Account Security"
     ]
   },
   {
@@ -2136,19 +2138,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Honeytokens and Decoy Accounts for Early Breach Detection",
     "category": "Account Security",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Honeytokens and Decoy Accounts for Early Breach Detection. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Honeytokens and Decoy Accounts for Early Breach Detection:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do Honeytokens (canary API keys, decoy service accounts) detect breaches with near-zero false positives?",
+    "answer": "Concept:\nLegitimate users and production services NEVER touch a honeytoken. Any access to a honeytoken is a 100% high-confidence indicator of unauthorized reconnaissance or credential theft.\n\nPractical Implementations:\n1. Canary IAM Keys / AWS Tokens: Place fake `.env` or dormant IAM access keys in non-prod configs/repos with CloudTrail alerts on ANY `sts:GetCallerIdentity` or API call.\n2. Decoy DB Records / Canary URLs: Seed synthetic customer rows or admin URLs (`/backup.sql` trap) wired to immediate SIEM/PagerDuty alerts.\n3. Safeguard: Ensure decoy accounts hold ZERO real permissions so attackers cannot leverage them while being tracked.",
     "keyPoints": [
-      "Core security concept for Honeytokens and Decoy Accounts for Early Breach Detection",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "Honeytokens yield near-zero false positives because legitimate code never uses them",
+      "Canary IAM keys alert immediately on any CloudTrail/API usage attempt",
+      "Always grant decoy accounts zero real permissions to avoid introducing risk",
+      "Provides early breach detection during attacker reconnaissance before exfiltration"
     ],
     "tags": [
-      "Security",
-      "Account Security",
-      "IAM",
-      "Compliance"
+      "Honeytokens",
+      "Deception",
+      "Threat Detection",
+      "Account Security"
     ]
   },
   {
@@ -2156,19 +2158,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Threat Modeling with STRIDE and DREAD Methodologies",
     "category": "Cloud & DevSecOps",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Threat Modeling with STRIDE and DREAD Methodologies. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Threat Modeling with STRIDE and DREAD Methodologies:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do engineering teams apply STRIDE during architecture design reviews, and why is DREAD often replaced by likelihood/impact matrices?",
+    "answer": "STRIDE Categories (per Data-Flow Diagram component):\n- **S**poofing (identity) -> Mitigate with mTLS, OIDC, WebAuthn.\n- **T**ampering (data integrity) -> Mitigate with AEAD, HMAC, WORM logs.\n- **R**epudiation (deniability) -> Mitigate with signed audit logs.\n- **I**nformation Disclosure -> Mitigate with TLS, encryption, least privilege.\n- **D**enial of Service -> Mitigate with rate limits, WAF, autoscaling.\n- **E**levation of Privilege -> Mitigate with RBAC/ABAC, sandboxing.\n\nWhy DREAD Fell Out of Favor: Summing subjective 1-10 scores (Damage, Reproducibility, Exploitability, Affected users, Discoverability) produces inconsistent ratings; modern teams prefer qualitative Likelihood \u00d7 Impact risk matrices tied to concrete mitigations.",
     "keyPoints": [
-      "Core security concept for Threat Modeling with STRIDE and DREAD Methodologies",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "STRIDE systematically identifies threats across Spoofing, Tampering, Repudiation, Info Disclosure, DoS, and EoP",
+      "Perform STRIDE on Data-Flow Diagrams (DFDs) before writing code",
+      "Maps directly to concrete controls (AuthN, Signatures, Audit, TLS, Quotas, AuthZ)",
+      "Replaced subjective DREAD sums with structured Likelihood x Impact risk assessment"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "Threat Modeling",
+      "STRIDE",
+      "Architecture",
+      "DevSecOps"
     ]
   },
   {
@@ -2176,19 +2178,20 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "DevSecOps: Shift-Left Security with SAST, DAST, and SCA",
     "category": "Cloud & DevSecOps",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: DevSecOps: Shift-Left Security with SAST, DAST, and SCA. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of DevSecOps: Shift-Left Security with SAST, DAST, and SCA:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "Compare SAST, DAST, and SCA in a modern CI/CD DevSecOps pipeline. Where does each run, and what blind spots does each cover?",
+    "answer": "Complementary Testing Layers:\n1. SAST (Static Application Security Testing - Semgrep, SonarQube, CodeQL):\n- Scans source code/AST at PR time without running the app. Catches SQLi, hardcoded patterns, XSS sinks early. Blind spot: cannot see runtime config, authz logic flaws, or IaC drift.\n2. SCA (Software Composition Analysis - Dependabot, Snyk, Trivy):\n- Scans lockfiles (`pom.xml`, `package-lock.json`) for known CVEs and license risks in third-party libraries.\n3. DAST (Dynamic Application Security Testing - OWASP ZAP, Nuclei):\n- Attacks a running staging environment via HTTP to catch runtime headers, CORS misconfigs, and auth bugs that static code scanning misses.",
     "keyPoints": [
-      "Core security concept for DevSecOps: Shift-Left Security with SAST, DAST, and SCA",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "SAST analyzes source code at PR time; SCA checks third-party dependencies for CVEs",
+      "DAST probes live staging apps to catch runtime header, CORS, and deployment bugs",
+      "Combine custom Semgrep rules with SCA and DAST for full SDLC coverage",
+      "Triage findings by exploitability and reachability to keep CI builds fast and actionable"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "DevSecOps",
+      "SAST",
+      "DAST",
+      "SCA",
+      "CI/CD"
     ]
   },
   {
@@ -2196,19 +2199,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Container Runtime Security with Falco and eBPF",
     "category": "Cloud & DevSecOps",
     "difficulty": "Hard",
-    "question": "In-depth security interview analysis of: Container Runtime Security with Falco and eBPF. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Container Runtime Security with Falco and eBPF:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "How do Falco and eBPF detect container breakouts, reverse shells, and unexpected file reads in Kubernetes at runtime without sidecar overhead?",
+    "answer": "eBPF Architecture:\nInstead of slow `ptrace` wrappers or invasive kernel modules, Falco attaches sandboxed **eBPF programs** directly to Linux kernel tracepoints/syscalls (`execve`, `openat`, `connect`) across the host node.\n\nDetection Rules:\n- Alert immediately if a web container spawns `/bin/sh` or `curl` (reverse shell).\n- Alert on reads to `/etc/shadow` or `/var/run/secrets/kubernetes.io/serviceaccount/token` by unexpected binaries.\n- Alert on outbound connections to crypto-mining pools or unexpected C2 IPs.\nActions stream to SIEM/Slack or trigger automated pod isolation/termination.",
     "keyPoints": [
-      "Core security concept for Container Runtime Security with Falco and eBPF",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "eBPF observes Linux syscalls in kernel space with minimal CPU overhead",
+      "Detects live container shells, credential file reads, and unexpected outbound sockets",
+      "Operates as a host DaemonSet covering all pods without per-container sidecars",
+      "Integrates with SIEM and Kubernetes controllers for automated containment"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "Falco",
+      "eBPF",
+      "Runtime Security",
+      "Kubernetes"
     ]
   },
   {
@@ -2216,19 +2219,19 @@ window.INTERVIEW_DATA_SECURITY = [
     "title": "Cloud Security Posture Management (CSPM) and Drift Detection",
     "category": "Cloud & DevSecOps",
     "difficulty": "Medium",
-    "question": "In-depth security interview analysis of: Cloud Security Posture Management (CSPM) and Drift Detection. Detail the vulnerability or threat model, mitigation architecture, protocols, and production best practices.",
-    "answer": "Detailed technical security breakdown of Cloud Security Posture Management (CSPM) and Drift Detection:\n1. Threat Model & Risks: Attack vectors, blast radius, and vulnerability mechanics.\n2. Defense-in-Depth Architecture: Cryptographic protocols, identity governance, and access controls.\n3. Implementation Standards: Adherence to RFCs, NIST guidelines, and OWASP recommendations.\n4. Monitoring & Alerting: Audit logging, anomaly detection, and automated incident response.",
+    "question": "What is Cloud Security Posture Management (CSPM), and how does it work alongside Terraform drift detection to prevent cloud misconfigurations?",
+    "answer": "The Problem:\nEven with reviewed Terraform IaC, console hotfixes ('ClickOps') frequently expose public S3 buckets, open `0.0.0.0/0` SSH security groups, or unencrypted RDS instances.\n\nCSPM + Drift Workflow:\n1. Continuous Cloud Inventory Scanning: CSPM (Wiz, AWS Security Hub, Prisma Cloud) queries Cloud APIs continuously against CIS Benchmarks and custom OPA/Rego rules.\n2. IaC Pre-Flight (Checkov / tfsec): Blocks insecure Terraform plans in CI before `apply`.\n3. Scheduled Drift Detection: Automated `terraform plan` jobs detect manual console changes out-of-band, alerting owners and reconciling state via GitOps.",
     "keyPoints": [
-      "Core security concept for Cloud Security Posture Management (CSPM) and Drift Detection",
-      "Follows defense-in-depth and least privilege principles",
-      "Mitigates attack surface through verified protocols and controls",
-      "Essential for enterprise IAM, cloud security, and regulatory compliance"
+      "CSPM continuously audits live cloud resources against CIS and custom security policies",
+      "Pre-merge IaC scanning (Checkov/tfsec) prevents misconfigurations before apply",
+      "Scheduled Terraform drift detection catches out-of-band console ClickOps changes",
+      "Auto-remediation policies immediately lock down critical exposures like public buckets"
     ],
     "tags": [
-      "Security",
-      "Cloud & DevSecOps",
-      "IAM",
-      "Compliance"
+      "CSPM",
+      "Terraform",
+      "Drift Detection",
+      "Cloud Security"
     ]
   }
 ];

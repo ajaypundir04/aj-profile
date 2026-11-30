@@ -675,7 +675,7 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "category": "Caching",
     "difficulty": "Medium",
     "question": "Detail Redis core data structures (Strings, Hashes, Lists, Sets, Sorted Sets, HyperLogLog, Bitmaps) and explain why Redis single-threaded execution is ultra-fast.",
-    "answer": "Why Single-Threaded Event Loop is Fast:\nExecutes operations in memory using non-blocking I/O multiplexing (epoll/kqueue). Zero thread context-switching overhead, zero locks, zero race conditions on memory structures.\n\nData Structures:\n- Strings: Simple key-values, counters (`INCR`), distributed locks (`SET NX EX`).\n- Hashes: Objects (`HSET user:1 name 'Ajay'`).\n- Lists: Queues and stacks (`LPUSH`, `RPOP`, `BLPOP`).\n- Sets: Unique values, intersections (`SADD`, `SINTER`).\n- Sorted Sets (ZSET): SkipList + Hash map. Real-time leaderboards, sliding window rate limiters (`ZADD`, `ZRANGEBYSCORE`).\n- HyperLogLog: Probabilistic cardinality counting of millions of unique items with 12KB RAM.\n- Bitmaps: Compact user daily active tracking.",
+    "answer": "Why Single-Threaded Event Loop is Fast:\nExecutes operations in memory using non-blocking I/O multiplexing (epoll/kqueue). Zero thread context-switching overhead, zero locks, zero race conditions on memory structures.\n\nData Structures:\n- Strings: Simple key-values, counters (`INCR`), distributed locks (`SET NX EX`).\n- Hashes: Objects (`HSET user:1 name 'Alice'`).\n- Lists: Queues and stacks (`LPUSH`, `RPOP`, `BLPOP`).\n- Sets: Unique values, intersections (`SADD`, `SINTER`).\n- Sorted Sets (ZSET): SkipList + Hash map. Real-time leaderboards, sliding window rate limiters (`ZADD`, `ZRANGEBYSCORE`).\n- HyperLogLog: Probabilistic cardinality counting of millions of unique items with 12KB RAM.\n- Bitmaps: Compact user daily active tracking.",
     "keyPoints": [
       "In-memory execution and epoll I/O multiplexing deliver sub-millisecond speeds",
       "No thread context-switching or mutex contention",
@@ -1265,11 +1265,11 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
   },
   {
     "id": "sd-63",
-    "title": "Design Multi-Brand EV Charging & Session Management (Elli / VW Charging)",
+    "title": "Design Multi-Brand EV Charging & Session Management Platform",
     "category": "Domain Architecture",
     "difficulty": "Hard",
-    "question": "Design a high-scale EV Charging Platform supporting B2C, B2B, and Fleet offerings. Address OCPP protocol, Auth0 IAM, real-time metering, and offline failover.",
-    "answer": "System Architecture:\n1. Ingress & OCPP: Physical chargers communicate via OCPP over secure WebSockets (WSS). OCPP Gateway cluster terminates WebSockets and translates to Kafka events (`session.started`, `meter.value`, `session.stopped`).\n2. IAM & Authorization: Auth0 IAM manages B2C, B2B, and fleet policies. ABAC engine checks driver charging entitlement, company budget, and roaming contracts (Hubject). Fast-path Redis auth cache answers in <15ms.\n3. Real-Time Metering: Kafka Streams / Flink aggregates kWh consumed and checks max-spending caps.\n4. Offline Failover: Chargers fall back to local whitelist cache of authorized RFID hashes if cloud connectivity drops.",
+    "question": "Design a high-scale EV Charging Platform supporting B2C, B2B, and Fleet offerings. Address OCPP protocol, OIDC/OAuth2 IAM, real-time metering, and offline failover.",
+    "answer": "System Architecture:\n1. Ingress & OCPP: Physical chargers communicate via OCPP over secure WebSockets (WSS). OCPP Gateway cluster terminates WebSockets and translates to Kafka events (`session.started`, `meter.value`, `session.stopped`).\n2. IAM & Authorization: Central IAM (OAuth2/OIDC) manages B2C, B2B, and fleet policies. ABAC engine checks driver charging entitlement, company budget, and roaming contracts (e.g. Hubject). Fast-path Redis auth cache answers in <15ms.\n3. Real-Time Metering: Kafka Streams / Flink aggregates kWh consumed and checks max-spending caps.\n4. Offline Failover: Chargers fall back to local whitelist cache of authorized RFID hashes if cloud connectivity drops.",
     "keyPoints": [
       "OCPP gateway terminates long-lived WebSockets and bridges to Kafka",
       "ISO 15118 Plug&Charge automates vehicle TLS mutual authentication",
@@ -1280,18 +1280,18 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
       "EV Charging",
       "OCPP",
       "IoT",
-      "Auth0",
+      "IAM",
       "Kafka",
       "High-Level Design"
     ]
   },
   {
     "id": "sd-64",
-    "title": "Design Financial KYC Rules Engine & Verification (Deutsche Bank BizBanking)",
+    "title": "Design Financial KYC Rules Engine & Verification Platform",
     "category": "Domain Architecture",
     "difficulty": "Hard",
     "question": "Design an automated KYC validation rules engine for digital banking SME clients across multiple brands. Address complex rule DAGs, audit trails, and BigQuery data pipelines.",
-    "answer": "1. API Gateway & Identity: Microservices authenticate corporate clients via OAuth2/OIDC. IDNow/WebID integrations for video KYC and passport NFC validation.\n2. Rules Engine: Evaluates DAG of verification rules (sanction lists, beneficial owners >25% share capital, AML scoring matrix). Stateless rule execution on Kubernetes.\n3. Data Pipeline: Kafka streams KYC events. BigQuery data warehouse ingests daily corporate registry deltas; Python ETL jobs update risk ratings and synchronize to operational PostgreSQL via CloudSQL.\n4. Compliance: WORM storage / GCP Cloud Storage bucket locks store tamper-evident audit logs satisfying BaFin/ECB regulations.",
+    "answer": "1. API Gateway & Identity: Microservices authenticate corporate clients via OAuth2/OIDC. External eID/video-KYC vendor integrations handle identity verification and passport NFC validation.\n2. Rules Engine: Evaluates DAG of verification rules (sanction lists, beneficial owners >25% share capital, AML scoring matrix). Stateless rule execution on Kubernetes.\n3. Data Pipeline: Kafka streams KYC events. BigQuery data warehouse ingests daily corporate registry deltas; Python ETL jobs update risk ratings and synchronize to operational PostgreSQL via CloudSQL.\n4. Compliance: WORM storage / GCP Cloud Storage bucket locks store tamper-evident audit logs satisfying BaFin/ECB regulations.",
     "keyPoints": [
       "Decouples business rules engine from external ID verification vendors",
       "Automated DAG evaluation speeds up SME onboarding from days to minutes",
@@ -1432,21 +1432,21 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
   },
   {
     "id": "sd-71",
-    "title": "Design Real-Time Trade Confirmation & Messaging Engine (Barclays DeltaOne)",
+    "title": "Design Real-Time Trade Confirmation & Messaging Engine",
     "category": "Domain Architecture",
     "difficulty": "Hard",
-    "question": "Design a high-frequency trade confirmation messaging module integrating with MarkitWire and TradeStore. Ensure zero message loss, ultra-low latency, and regulatory compliance.",
-    "answer": "1. Ingress & FIX Protocol: Financial Information eXchange (FIX) protocol gateway receives trade fills from matching engine with sub-millisecond latencies.\n2. Messaging Pipeline: Ultra-reliable Kafka or Aeron messaging cluster. Messages mirrored across redundant standby brokers.\n3. Trade Enrichment & MarkitWire Integration: Enriches trade with counterparty legal entity identifiers (LEI), margin loan terms (BCML Margin Loan), and dispatches electronic trade confirmation via MarkitWire API.\n4. TradeStore Persistence: Stores immutable trade state in partitioned relational/columnar store for regulatory compliance (EMIR, Dodd-Frank, MiFID II).",
+    "question": "Design a high-frequency OTC trade confirmation and intra-day messaging engine integrating with external clearing venues and downstream trade stores. Ensure zero message loss, ultra-low latency, and regulatory compliance.",
+    "answer": "1. Ingress & FIX Protocol: Financial Information eXchange (FIX) protocol gateway receives trade fills from matching engine with sub-millisecond latencies.\n2. Messaging Pipeline: Ultra-reliable Kafka or Aeron messaging cluster. Messages mirrored across redundant standby brokers with idempotent sequencing.\n3. Trade Enrichment & Electronic Confirmation: Enriches trade with counterparty legal entity identifiers (LEI), margin loan terms, and dispatches electronic trade confirmations to external clearing/confirmation venues via FpML/REST adapters.\n4. Immutable Trade Ledger: Stores immutable trade state in partitioned relational/columnar store for regulatory compliance (EMIR, Dodd-Frank, MiFID II).",
     "keyPoints": [
       "FIX protocol gateway processes low-latency trade executions",
       "Aeron / Kafka messaging ensures zero message loss under high volume",
-      "MarkitWire integration coordinates automated OTC derivative confirmations",
+      "Automated FpML confirmation adapters coordinate OTC derivative matching",
       "Regulatory reporting pipelines satisfy EMIR and Dodd-Frank trade repository mandates"
     ],
     "tags": [
       "FinTech",
       "Trading",
-      "Barclays",
+      "Capital Markets",
       "Messaging",
       "High-Level Design"
     ]
@@ -1862,22 +1862,23 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
   },
   {
     "id": "sd-92",
-    "title": "Design Distributed Distributed Lock Manager (Chubby / ZooKeeper)",
+    "title": "Design Distributed Lock Manager (Chubby / ZooKeeper)",
     "category": "Distributed Systems",
     "difficulty": "Hard",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Distributed Distributed Lock Manager (Chubby / ZooKeeper). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Distributed Distributed Lock Manager (Chubby / ZooKeeper):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a strongly consistent Distributed Lock Manager like Google Chubby or Apache ZooKeeper. How do you handle lease expirations, split-brain, and GC pauses using fencing tokens?",
+    "answer": "Architecture:\n1. Consensus Core: 3 or 5 node Raft / Zab cluster providing linearizable metadata writes and leader election.\n2. Ephemeral Locks & Leases: Clients acquire locks tied to a session lease (TTL + periodic heartbeats). If client crashes, session expires and lock auto-releases.\n3. Fencing Tokens (Critical for Correctness): Each lock acquisition returns a monotonically increasing fencing token (`epoch = 33`). Storage servers reject writes carrying a stale token (`token < highest_seen`), preventing a paused client (after JVM Stop-the-World GC) from corrupting data after its lease expired.\n4. Watch Notifications: Clients register watches on lock keys to receive push notifications on release instead of busy-polling.",
     "keyPoints": [
-      "Core architecture pattern for Design Distributed Distributed Lock Manager (Chubby / ZooKeeper)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Raft/Zab consensus ensures single authoritative lock owner during partitions",
+      "Monotonic fencing tokens prevent stale clients from corrupting downstream storage after GC pauses",
+      "Ephemeral session leases automatically release locks if holders crash",
+      "Event watches eliminate thundering-herd polling on contended locks"
     ],
     "tags": [
-      "System Design",
-      "Distributed Systems",
-      "Architecture",
-      "Scalability"
+      "Distributed Locks",
+      "ZooKeeper",
+      "Chubby",
+      "Fencing Tokens",
+      "Consensus"
     ]
   },
   {
@@ -1885,19 +1886,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Real-Time Polling & Voting System (High Concurrency)",
     "category": "High-Level Design",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Real-Time Polling & Voting System (High Concurrency). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Real-Time Polling & Voting System (High Concurrency):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a live voting and polling platform handling 500K votes/sec during peak broadcast events with duplicate-vote prevention and real-time result aggregation.",
+    "answer": "Architecture:\n1. Ingestion & Deduplication: API Gateway routes `POST /polls/{id}/vote` to stateless vote collectors. Idempotency / single-vote enforcement uses Redis `SET poll:{pollId}:user:{userId} 1 NX EX 86400` (or sharded Cassandra/DynamoDB conditional write).\n2. Write-Behind Buffering: Accepted votes publish to Kafka partitioned by `poll_id`.\n3. Stream Aggregation: Apache Flink / Kafka Streams performs 1-second tumbling window count aggregations per option, flushing deltas to Redis hashes (`HINCRBY poll:results:{id} optionA delta`) and Postgres.\n4. Live Read Distribution: Results CDN + Edge Cache (1s TTL) or SSE/WebSocket fan-out serves millions of viewers without touching the write database.",
     "keyPoints": [
-      "Core architecture pattern for Design Real-Time Polling & Voting System (High Concurrency)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Redis SET NX or conditional DB writes enforce one-vote-per-user under high concurrency",
+      "Kafka buffers write spikes while Flink aggregates counts in tumbling windows",
+      "Edge caching or SSE fan-out isolates read traffic from vote ingestion",
+      "Sharding by poll_id and option sub-buckets eliminates single-key hotspotting"
     ],
     "tags": [
-      "System Design",
-      "High-Level Design",
-      "Architecture",
-      "Scalability"
+      "High Concurrency",
+      "Kafka",
+      "Flink",
+      "Redis",
+      "High-Level Design"
     ]
   },
   {
@@ -1905,19 +1907,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Distributed Tracing Platform (OpenTelemetry / Jaeger)",
     "category": "Observability",
     "difficulty": "Hard",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Distributed Tracing Platform (OpenTelemetry / Jaeger). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Distributed Tracing Platform (OpenTelemetry / Jaeger):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a distributed tracing system like Jaeger or Tempo processing millions of spans per second. Address context propagation, tail-based sampling, and trace assembly.",
+    "answer": "Architecture:\n1. Context Propagation: Services propagate W3C `traceparent` (`trace_id`, `span_id`, `sampled` flag) across HTTP/gRPC headers and Kafka message headers.\n2. Agent & Collector Tier: OpenTelemetry sidecar/DaemonSet agents batch spans over gRPC (OTLP) to stateless Collectors.\n3. Tail-Based Sampling: Instead of dropping 99% of traces at the edge (head sampling), a stateful collector tier routes all spans with the same `trace_id` (consistent hashing) to the same node, waits 5-15s, and retains 100% of error or high-latency traces while downsampling healthy traces.\n4. Storage & Query: ClickHouse / Cassandra / Tempo (Parquet on S3 + trace-ID index) stores traces for fast `trace_id` lookup and service-dependency DAG generation.",
     "keyPoints": [
-      "Core architecture pattern for Design Distributed Tracing Platform (OpenTelemetry / Jaeger)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "W3C traceparent propagates trace_id and parent span_id across service boundaries",
+      "Consistent hashing by trace_id enables stateful tail-based sampling",
+      "Tail sampling keeps 100% of error and slow traces while cutting storage cost by 90%+",
+      "Columnar stores (ClickHouse) or object storage (Tempo) scale span retention cheaply"
     ],
     "tags": [
-      "System Design",
+      "OpenTelemetry",
+      "Jaeger",
       "Observability",
-      "Architecture",
-      "Scalability"
+      "Tracing",
+      "Sampling"
     ]
   },
   {
@@ -1925,19 +1928,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Log Aggregation Pipeline (ELK / EFK Stack)",
     "category": "Observability",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Log Aggregation Pipeline (ELK / EFK Stack). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Log Aggregation Pipeline (ELK / EFK Stack):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a centralized log aggregation pipeline collecting terabytes of structured logs daily from thousands of Kubernetes pods with sub-minute search availability.",
+    "answer": "Architecture:\n1. Collection: Fluent Bit DaemonSet on each Kubernetes node tails container stdout JSON logs (`/var/log/containers/*.log`), enriches with pod/namespace metadata, and ships compressed batches.\n2. Buffering & Backpressure: Kafka absorbs bursty log storms (e.g. crash loops) so Elasticsearch/OpenSearch is never overwhelmed.\n3. Processing & Indexing: Logstash / Vector workers parse timestamps, redact PII/secrets, and bulk-index into daily/size-rolled OpenSearch indices.\n4. Lifecycle & Tiering (ILM): Hot tier (NVMe SSDs, 3 days) -> Warm tier (HDD, 14 days) -> Cold/Frozen tier (S3 searchable snapshots / Parquet, 1 year) -> Delete.",
     "keyPoints": [
-      "Core architecture pattern for Design Log Aggregation Pipeline (ELK / EFK Stack)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "DaemonSet collectors (Fluent Bit) minimize per-pod memory overhead",
+      "Kafka acts as a shock absorber during cascading service failures",
+      "Index Lifecycle Management (Hot-Warm-Cold) controls storage costs",
+      "PII and credential redaction must occur in-flight before indexing"
     ],
     "tags": [
-      "System Design",
+      "ELK",
+      "EFK",
+      "OpenSearch",
       "Observability",
-      "Architecture",
-      "Scalability"
+      "Kafka"
     ]
   },
   {
@@ -1945,19 +1949,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Distributed Cache Invalidation System",
     "category": "Caching",
     "difficulty": "Hard",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Distributed Cache Invalidation System. Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Distributed Cache Invalidation System:\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a reliable distributed cache invalidation system keeping multi-region Redis caches and CDN edges consistent with a primary PostgreSQL database.",
+    "answer": "Architecture:\n1. Write Path & CDC: Avoid dual-writes in app code. Write to PostgreSQL; Debezium tails the Postgres WAL (Write-Ahead Log) and emits row-change events to Kafka.\n2. Invalidation Workers: Subscribers consume CDC events, derive affected cache keys (e.g. `user:{id}:profile`), and execute `DEL` (not `SET`, avoiding out-of-order race overwrites) across regional Redis clusters.\n3. Race Condition Guard (Cache-Aside): Add short TTL jitter on all keys as a safety net, or use versioned keys / lease tokens so stale concurrent DB reads cannot repopulate newer cache state.\n4. Edge CDN Purge: Batch surrogate-key invalidation calls to CDN purge APIs.",
     "keyPoints": [
-      "Core architecture pattern for Design Distributed Cache Invalidation System",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "CDC (Debezium + Kafka) avoids dual-write race conditions between DB and cache",
+      "Delete-on-invalidate is safer than write-through updates under out-of-order events",
+      "Versioned cache keys or leases prevent stale concurrent read-repair overwrites",
+      "Bounded TTLs with jitter provide self-healing if an invalidation message is lost"
     ],
     "tags": [
-      "System Design",
       "Caching",
-      "Architecture",
-      "Scalability"
+      "CDC",
+      "Debezium",
+      "Redis",
+      "Consistency"
     ]
   },
   {
@@ -1965,19 +1970,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design API Rate Limiter with Leaky Bucket",
     "category": "Resilience",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design API Rate Limiter with Leaky Bucket. Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design API Rate Limiter with Leaky Bucket:\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design an API Rate Limiter and Traffic Shaper using the Leaky Bucket algorithm to smooth bursty downstream webhook or payment traffic at constant egress rates.",
+    "answer": "Algorithm & Data Model:\n1. Leaky Bucket Mechanics: Requests enter a bounded FIFO queue (capacity `B`). A background scheduler / virtual clock drains requests at a fixed rate `R` req/sec. If the queue is full, new requests are rejected with `HTTP 429`.\n2. O(1) Virtual Queue Implementation (GCRA - Generic Cell Rate Algorithm): Instead of physically queuing every item, store a single `TAT` (Theoretical Arrival Time) in Redis. On request at `now`: `new_tat = max(now, tat) + emission_interval`. If `new_tat - now > burst_tolerance`, reject; else atomically update `TAT` via Redis Lua script.\n3. Token Bucket vs Leaky Bucket: Token Bucket permits bursty forwarding; Leaky Bucket enforces strictly smooth, constant-rate downstream outflow.",
     "keyPoints": [
-      "Core architecture pattern for Design API Rate Limiter with Leaky Bucket",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Leaky Bucket smooths bursty traffic into a constant downstream egress rate",
+      "GCRA models leaky bucket in O(1) memory using a single Theoretical Arrival Time",
+      "Redis Lua scripts guarantee atomic read-compute-write checks",
+      "Protects fragile legacy downstream APIs from sudden traffic spikes"
     ],
     "tags": [
-      "System Design",
-      "Resilience",
-      "Architecture",
-      "Scalability"
+      "Rate Limiter",
+      "Leaky Bucket",
+      "GCRA",
+      "Redis",
+      "Resilience"
     ]
   },
   {
@@ -1985,19 +1991,19 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Vending Machine Controller (LLD)",
     "category": "Low-Level Design",
     "difficulty": "Easy",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Vending Machine Controller (LLD). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Vending Machine Controller (LLD):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design an object-oriented Vending Machine controller using clean OOP design patterns. Handle coin/card insertion, inventory tracking, change calculation, and cancellation.",
+    "answer": "Design Patterns & Classes:\n1. State Pattern (Core): `VendingMachineState` interface implemented by `IdleState`, `HasMoneyState`, `DispensingState`, `OutOfStockState`. Prevents invalid transitions (e.g. dispensing before payment).\n2. Models: `Item` (code, name, price), `Inventory` (`Map<String, Queue<Item>>` or slot counts), `Coin`/`Note` enum with denominations.\n3. Change Strategy: Greedy / DP coin change verifier ensures the machine only accepts purchases it can make exact change for before committing.\n4. Concurrency & Atomicity: `selectAndDispense()` acquires lock, deducts inventory, returns change, and transitions cleanly back to `IdleState`.",
     "keyPoints": [
-      "Core architecture pattern for Design Vending Machine Controller (LLD)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "State pattern cleanly encapsulates lifecycle transitions (Idle -> HasMoney -> Dispense)",
+      "Encapsulates payment, selection, and refund invariants per state",
+      "Verifies change availability before committing purchase",
+      "Supports extensible payment methods via Strategy pattern"
     ],
     "tags": [
-      "System Design",
-      "Low-Level Design",
-      "Architecture",
-      "Scalability"
+      "LLD",
+      "OOP",
+      "State Pattern",
+      "Design Patterns"
     ]
   },
   {
@@ -2005,19 +2011,19 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Parking Lot System with Concurrency (LLD)",
     "category": "Low-Level Design",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Parking Lot System with Concurrency (LLD). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Parking Lot System with Concurrency (LLD):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design an object-oriented multi-floor Parking Lot system supporting concurrent entry/exit gates, dynamic pricing, and vehicle-to-spot matching.",
+    "answer": "Design:\n1. Entities: `ParkingLot` (singleton/service), `Floor`, `ParkingSpot` (`Compact`, `Large`, `EVCharging`, `Handicapped`), `Vehicle`, `Ticket`, `Gate` (`EntryGate`, `ExitGate`).\n2. Allocation Strategy (`SpotAllocationStrategy`): Per-floor min-heap / `TreeSet` of available spots ordered by proximity to entry gate -> O(log N) nearest-spot assignment.\n3. Concurrency Control: Multiple entry gates operate simultaneously. Use per-spot CAS / `ReentrantLock` or DB `SELECT ... FOR UPDATE SKIP LOCKED` when claiming a spot so two gates never assign the same spot.\n4. Pricing Strategy: `PricingStrategy` (Hourly, Flat, EV kWh + parking time) invoked at `ExitGate` before opening barrier.",
     "keyPoints": [
-      "Core architecture pattern for Design Parking Lot System with Concurrency (LLD)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "TreeSet / PriorityQueue per spot type enables O(log N) nearest-spot allocation",
+      "Per-spot locking or FOR UPDATE SKIP LOCKED prevents double assignment across gates",
+      "Strategy pattern decouples spot selection and fee calculation rules",
+      "Supports EV charging spots with dedicated metering attributes"
     ],
     "tags": [
-      "System Design",
-      "Low-Level Design",
-      "Architecture",
-      "Scalability"
+      "LLD",
+      "OOP",
+      "Concurrency",
+      "Strategy Pattern"
     ]
   },
   {
@@ -2025,19 +2031,19 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Chess Game (LLD / OOP)",
     "category": "Low-Level Design",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Chess Game (LLD / OOP). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Chess Game (LLD / OOP):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design an object-oriented Chess game engine supporting turn management, legal move validation, check/checkmate detection, and special moves (castling, en passant, promotion).",
+    "answer": "Design:\n1. Core Classes: `Game`, `Board` (8x8 `Cell[][]`), `Player` (White/Black), `Move`, `Piece` (abstract) with subclasses `King`, `Queen`, `Rook`, `Bishop`, `Knight`, `Pawn`.\n2. Polymorphic Move Rules: Each `Piece` implements `List<Move> getPseudoLegalMoves(Board, Position)`.\n3. Check/Checkmate Filtering: `Board.isMoveLegal(move)` executes move speculatively on a copy/undoable state and verifies the mover's King is not in check (`!isKingUnderAttack(player)`). Checkmate = in check AND zero legal moves; Stalemate = not in check AND zero legal moves.\n4. Special Moves & History: Track `hasMoved` flags (castling), `enPassantTarget` square (cleared each turn), and `Stack<Move>` (Command pattern) for undo/replay.",
     "keyPoints": [
-      "Core architecture pattern for Design Chess Game (LLD / OOP)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Polymorphic Piece hierarchy separates per-piece movement rules",
+      "Speculative move + undo validates that moves never leave own King in check",
+      "Command pattern move history supports undo, PGN export, and 3-fold repetition checks",
+      "Explicitly models castling rights, en passant target, and pawn promotion"
     ],
     "tags": [
-      "System Design",
-      "Low-Level Design",
-      "Architecture",
-      "Scalability"
+      "LLD",
+      "OOP",
+      "Command Pattern",
+      "Game Engine"
     ]
   },
   {
@@ -2045,19 +2051,19 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Blackjack / Card Game (LLD / OOP)",
     "category": "Low-Level Design",
     "difficulty": "Easy",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Blackjack / Card Game (LLD / OOP). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Blackjack / Card Game (LLD / OOP):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design an extensible card game framework and Blackjack engine in OOP. Handle shuffling, Ace soft/hard values, betting, and dealer rules.",
+    "answer": "Design:\n1. Base Card Framework: `Suit` enum, `Rank` enum, `Card`, `Deck` (supports multi-deck Shoe + Fisher-Yates O(N) unbiased shuffle), `Hand`.\n2. Blackjack Hand Valuation: `Hand.getBestValue()` sums card values counting Aces as 11 initially, then reduces each Ace by 10 (`total -= 10`) while `total > 21` (handling soft vs hard 17 cleanly).\n3. Game State Machine: `Betting -> Dealing -> PlayerTurns (Hit/Stand/Double/Split) -> DealerTurn (hits < 17) -> Settlement`.\n4. Extensibility: Abstract `GameRules` and `PlayerAction` allow reusing `Deck`/`Shoe`/`Hand` for Poker or Baccarat.",
     "keyPoints": [
-      "Core architecture pattern for Design Blackjack / Card Game (LLD / OOP)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Fisher-Yates shuffle ensures uniform O(N) deck permutation",
+      "Dynamic Ace evaluation converts 11 to 1 automatically to avoid premature bust",
+      "Separates generic Card/Deck/Hand primitives from Blackjack-specific rules",
+      "State machine enforces valid turn and payout transitions"
     ],
     "tags": [
-      "System Design",
-      "Low-Level Design",
-      "Architecture",
-      "Scalability"
+      "LLD",
+      "OOP",
+      "State Machine",
+      "Design Patterns"
     ]
   },
   {
@@ -2065,19 +2071,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Online Bookstore / Amazon Cart (LLD)",
     "category": "Low-Level Design",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Online Bookstore / Amazon Cart (LLD). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Online Bookstore / Amazon Cart (LLD):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design the low-level architecture for an e-commerce Shopping Cart, Inventory Reservation, and Checkout workflow supporting concurrent shoppers and promotions.",
+    "answer": "Design:\n1. Entities: `CatalogItem` / `Book`, `InventoryItem` (availableQty, reservedQty, version), `Cart`, `CartItem`, `Order`, `OrderLine`, `Payment`.\n2. Pricing & Promotions: Decorator or Chain-of-Responsibility `DiscountPipeline` (percentage coupon, BOGO, loyalty tier, tax calculator) computing itemized breakdown cleanly.\n3. Checkout Concurrency: Cart items are NOT locked on browse. At checkout, reserve stock atomically using optimistic locking (`version`) or atomic conditional update (`UPDATE inventory SET qty = qty - :n WHERE sku = :s AND qty >= :n`).\n4. Saga / Compensation: If payment fails after reservation, compensating action releases reserved inventory immediately.",
     "keyPoints": [
-      "Core architecture pattern for Design Online Bookstore / Amazon Cart (LLD)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Defers inventory locking until checkout to avoid cart-abandonment stock exhaustion",
+      "Optimistic locking or atomic conditional SQL updates prevent overselling",
+      "Chain of Responsibility / Decorator cleanly composes coupons, taxes, and discounts",
+      "Saga compensation releases reserved stock if payment fails"
     ],
     "tags": [
-      "System Design",
-      "Low-Level Design",
-      "Architecture",
-      "Scalability"
+      "LLD",
+      "OOP",
+      "E-Commerce",
+      "Concurrency",
+      "Saga"
     ]
   },
   {
@@ -2085,19 +2092,19 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Distributed Counter Service",
     "category": "Distributed Systems",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Distributed Counter Service. Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Distributed Counter Service:\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a distributed counter service (e.g. YouTube video views, social likes) handling 1M+ increments/sec on a single hot entity without database lock contention.",
+    "answer": "Architecture:\n1. Why Single-Row SQL Fails: Updating `UPDATE videos SET views = views + 1 WHERE id = 123` serializes all writes behind a single row lock, capping throughput at ~1K/sec.\n2. Sharded Counters / Write-Behind Batching:\n   - Option A (Sharded Redis/DB): Split hot key into `N` sub-shards (`views:123:0` .. `views:123:99`). Increments hit a random shard; reads sum all `N` shards (cached with 1-5s TTL).\n   - Option B (Local Aggregation + Kafka): App servers buffer counts in local `ConcurrentHashMap<String, LongAdder>` and flush accumulated deltas every 1-5s to Kafka -> Flink/workers -> DB batch `SET views = views + delta`.\n3. Exact Deduplication (if needed): Pair with HyperLogLog (approximate unique viewers) or Bloom filter / user-event table.",
     "keyPoints": [
-      "Core architecture pattern for Design Distributed Counter Service",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Eliminates single-row lock contention via key sharding or local in-memory batching",
+      "LongAdder + periodic delta flush cuts write IOPS by orders of magnitude",
+      "Read path caches aggregated totals with short TTLs for sub-ms reads",
+      "CRDT PN-Counters support conflict-free multi-region active-active counting"
     ],
     "tags": [
-      "System Design",
       "Distributed Systems",
-      "Architecture",
-      "Scalability"
+      "Sharding",
+      "Caching",
+      "High Concurrency"
     ]
   },
   {
@@ -2105,19 +2112,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Stock Ticker Cache Service",
     "category": "Caching",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Stock Ticker Cache Service. Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Stock Ticker Cache Service:\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design an ultra-low-latency Stock Ticker cache serving real-time prices, 24h highs/lows, and OHLCV candlesticks to millions of concurrent traders.",
+    "answer": "Architecture:\n1. Feed Ingestion: Exchange market data (FIX / UDP multicast) enters Feed Handler -> normalizes ticks -> publishes to Kafka partitioned by `symbol` (strict per-symbol ordering).\n2. Hot Cache Layer: Redis Cluster (or regional in-memory Memcached/Hazelcast) stores latest quote (`HSET tick:AAPL price 189.42 ts 1700000123`) and rolling 1m/5m/1h OHLCV candles computed by Flink.\n3. Read Fan-Out: Edge WebSocket/SSE servers subscribe to symbol pub/sub channels and push coalesced updates (throttled e.g. every 100ms per client) so clients never overload.\n4. Stale/Sequence Guard: Include monotonic exchange sequence number per tick so caches only apply updates with `seq > current_seq`.",
     "keyPoints": [
-      "Core architecture pattern for Design Stock Ticker Cache Service",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Partitioning Kafka by symbol preserves strict chronological tick ordering",
+      "Monotonic sequence numbers prevent out-of-order stale price overwrites",
+      "Server-side coalescing throttles WebSocket fan-out during market volatility",
+      "Time-series store (TimescaleDB/ClickHouse) backs historical OHLCV chart queries"
     ],
     "tags": [
-      "System Design",
       "Caching",
-      "Architecture",
-      "Scalability"
+      "FinTech",
+      "Redis",
+      "WebSockets",
+      "Streaming"
     ]
   },
   {
@@ -2125,19 +2133,19 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design File Upload Service with Resumable Uploads",
     "category": "High-Level Design",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design File Upload Service with Resumable Uploads. Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design File Upload Service with Resumable Uploads:\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a large-file upload service (supporting 10GB+ videos/archives) with chunked parallel uploads, pause/resume, checksum verification, and direct-to-object-storage transfer.",
+    "answer": "Architecture:\n1. Avoid Proxying Bytes Through API Servers: Client requests `POST /uploads/init` with file size, chunk size (e.g. 10MB), and SHA-256 metadata. Upload Service creates an upload session (`upload_id`) and issues S3 Multipart Upload pre-signed URLs per part.\n2. Parallel & Resumable Chunks: Client uploads parts directly to Object Storage (S3/GCS) in parallel, recording completed `(part_number, ETag)` pairs. On network drop, client queries `GET /uploads/{id}/status` to resume only missing chunks.\n3. Completion & Verification: Client calls `POST /uploads/{id}/complete`; server calls S3 `CompleteMultipartUpload`, verifies ETag/SHA-256, and triggers async virus scan (ClamAV) + thumbnail/transcode workers via Kafka.",
     "keyPoints": [
-      "Core architecture pattern for Design File Upload Service with Resumable Uploads",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Direct-to-object-storage pre-signed URLs keep heavy byte streams off API servers",
+      "Chunked multipart uploads enable parallel throughput and pause/resume recovery",
+      "Server-side upload session tracks completed part ETags idempotently",
+      "Async post-upload pipeline handles malware scanning and media processing"
     ],
     "tags": [
-      "System Design",
-      "High-Level Design",
-      "Architecture",
-      "Scalability"
+      "S3",
+      "Multipart Upload",
+      "Pre-signed URLs",
+      "High-Level Design"
     ]
   },
   {
@@ -2145,19 +2153,19 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Social Media Comment Thread (Tree Structure in SQL)",
     "category": "Databases & Storage",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Social Media Comment Thread (Tree Structure in SQL). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Social Media Comment Thread (Tree Structure in SQL):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design the database schema and pagination API for deeply nested Reddit/HackerNews comment threads in PostgreSQL without recursive N+1 query bottlenecks.",
+    "answer": "SQL Tree Modeling Trade-offs:\n1. Adjacency List (`parent_id`): Simple writes, but loading a deep thread requires Recursive CTEs (`WITH RECURSIVE`) which degrade on large trees.\n2. Materialized Path (`path = '0001.0004.0012'`): Store ancestor path string with a B-Tree index (`LIKE '0001.%'`). Fetching an entire subtree is a single index range scan! Sorting by `path` returns comments in exact DFS display order.\n3. Closure Table (`comment_ancestors(ancestor_id, descendant_id, depth)`): Clean relational integrity and O(1) subtree queries at the cost of extra rows on insert.\n4. Pagination & Ranking: Precompute `top_level_id` + `score`, paginate top-level roots via keyset pagination, and lazy-load collapsed subtrees beyond depth 3.",
     "keyPoints": [
-      "Core architecture pattern for Design Social Media Comment Thread (Tree Structure in SQL)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Materialized Path enables single-query subtree reads and DFS ordering via B-Tree index",
+      "Closure Table supports clean relational queries for arbitrary subtree depths",
+      "Adjacency List with Recursive CTEs works well for bounded depth with caching",
+      "Lazy-load collapsed deep branches and use keyset pagination on top-level comments"
     ],
     "tags": [
-      "System Design",
-      "Databases & Storage",
-      "Architecture",
-      "Scalability"
+      "PostgreSQL",
+      "SQL Trees",
+      "Materialized Path",
+      "Databases"
     ]
   },
   {
@@ -2165,19 +2173,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Location-Based Restaurant Search (Yelp)",
     "category": "High-Level Design",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Location-Based Restaurant Search (Yelp). Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Location-Based Restaurant Search (Yelp):\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a geospatial search service returning nearby restaurants sorted by distance, rating, and open status across 50M+ places globally.",
+    "answer": "Architecture:\n1. Geospatial Indexing: Use Geohash (prefix matching on B-Tree/Redis), Google S2 / Uber H3 hexagonal cells, or QuadTree / PostGIS R-Tree.\n2. Query Execution: Convert user `(lat, lon)` + radius (e.g. 5km) into covering H3 cells / Geohash prefixes (including 8 neighboring cells to handle boundary edges). Query Elasticsearch `geo_distance` or sharded spatial index.\n3. Read-Heavy Caching: Cache popular city grid cells (`h3_cell_res7:category`) in Redis; invalidate only when a business updates hours or ratings.\n4. Ranking & Filtering: Combine Haversine distance, Bayesian-smoothed rating, and current open-hours bitmask in a fast second-pass scorer.",
     "keyPoints": [
-      "Core architecture pattern for Design Location-Based Restaurant Search (Yelp)",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Query neighboring Geohash/H3 cells to avoid boundary-edge misses",
+      "QuadTrees adapt cell density dynamically between dense cities and rural areas",
+      "Read-heavy spatial traffic benefits from grid-cell caching in Redis",
+      "Separates geospatial candidate retrieval from personalized/rating re-ranking"
     ],
     "tags": [
-      "System Design",
-      "High-Level Design",
-      "Architecture",
-      "Scalability"
+      "Geospatial",
+      "Geohash",
+      "H3",
+      "QuadTree",
+      "Elasticsearch"
     ]
   },
   {
@@ -2185,19 +2194,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Distributed Session Store",
     "category": "Caching",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Distributed Session Store. Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Distributed Session Store:\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a highly available Distributed Session Store supporting 10M+ active authenticated sessions, idle/absolute timeouts, and instant global logout across regions.",
+    "answer": "Architecture:\n1. Storage & Data Model: Redis Cluster (hash key `sess:{session_id}` storing `user_id`, `roles`, `created_at`, `last_active_at`, `device_fp`) with AOF/replication for durability.\n2. Sliding Idle Timeout + Absolute Max TTL: Set Redis TTL to `idle_timeout` (e.g. 30m) and refresh via `EXPIRE` on active requests (debounced e.g. at most once per minute), while checking `now - created_at < absolute_max` (e.g. 24h) in middleware.\n3. Instant Global Logout ('Log out all devices'): Maintain a secondary Set `user_sessions:{user_id}` -> `SADD`/`SMEMBERS` to delete all active `sess:*` keys on password change or security alert.\n4. Security: Store only opaque 256-bit CSPRNG session IDs in `HttpOnly; Secure; SameSite=Lax` cookies; never expose PII in the cookie itself.",
     "keyPoints": [
-      "Core architecture pattern for Design Distributed Session Store",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Opaque CSPRNG session IDs keep sensitive claims strictly server-side",
+      "Debounced TTL refreshes support sliding idle timeouts without write amplification",
+      "Secondary user-to-sessions index enables instant global logout across all devices",
+      "Cross-region session replication or sticky routing prevents unexpected logouts on failover"
     ],
     "tags": [
-      "System Design",
+      "Session Store",
+      "Redis",
+      "IAM",
       "Caching",
-      "Architecture",
-      "Scalability"
+      "Security"
     ]
   },
   {
@@ -2205,19 +2215,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Web Application Firewall (WAF) Inspection Engine",
     "category": "Security & Networking",
     "difficulty": "Hard",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Web Application Firewall (WAF) Inspection Engine. Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Web Application Firewall (WAF) Inspection Engine:\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a low-latency inline Web Application Firewall (WAF) inspecting 1M+ HTTP requests/sec for SQLi, XSS, bot abuse, and DDoS without adding >2ms latency.",
+    "answer": "Architecture:\n1. Inline Edge Placement: Runs in C/Rust/LuaJIT (Envoy WASM filter / NGINX / eBPF-XDP) at the CDN/edge POPs before traffic reaches origin.\n2. Multi-Stage Evaluation Pipeline:\n   - Stage 1 (L3/L4 eBPF/XDP): Drops known bad IPs and SYN floods at NIC driver level in microseconds.\n   - Stage 2 (Zero-Copy Normalization): URL-decodes, HTML-entity decodes, and canonicalizes paths once to defeat double-encoding evasion.\n   - Stage 3 (Rule Engine): Deterministic finite automata (Hyperscan / RE2, guaranteed linear O(N) time\u2014immune to ReDoS!) evaluates OWASP CRS signatures + virtual patches.\n3. Anomaly Scoring & Safe Rollout: Accumulate risk score across rules; deploy new rules in `Log-Only / Shadow` mode before flipping to `Block` to prevent false-positive outages.",
     "keyPoints": [
-      "Core architecture pattern for Design Web Application Firewall (WAF) Inspection Engine",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Linear-time regex engines (RE2/Hyperscan) prevent ReDoS attacks on the WAF itself",
+      "Input canonicalization defeats multi-layer URL/Unicode encoding bypasses",
+      "eBPF/XDP drops L3/L4 floods before user-space HTTP parsing",
+      "Shadow/Detection-only rollout mode validates rules before blocking production traffic"
     ],
     "tags": [
-      "System Design",
-      "Security & Networking",
-      "Architecture",
-      "Scalability"
+      "WAF",
+      "Security",
+      "eBPF",
+      "Envoy",
+      "Networking"
     ]
   },
   {
@@ -2225,19 +2236,20 @@ window.INTERVIEW_DATA_SYSTEM_DESIGN = [
     "title": "Design Event Broker Consumer Lag Monitor",
     "category": "Messaging & Streaming",
     "difficulty": "Medium",
-    "question": "Detailed interview architecture breakdown and implementation considerations for: Design Event Broker Consumer Lag Monitor. Explain scale requirements, trade-offs, and production failure modes.",
-    "answer": "Comprehensive architectural breakdown of Design Event Broker Consumer Lag Monitor:\n1. Functional Requirements: Ingestion, storage, processing, querying, and delivery.\n2. Non-Functional Requirements: High availability (99.99%), sub-100ms latency, linear horizontal scalability, and data durability.\n3. Core Components: Load Balancers, API Gateways, Distributed Caching (Redis), Message Streaming (Kafka), and Persistent Databases (PostgreSQL / Cassandra / Spanner).\n4. Resiliency & Edge Cases: Handling network partitions, node crashes, replication lag, and backpressure.",
+    "question": "Design a real-time Kafka Consumer Lag Monitoring and Auto-Scaling platform that tracks thousands of consumer groups and triggers alerts or KEDA scaling accurately.",
+    "answer": "Architecture:\n1. Offset Collection: Lightweight collector polls Kafka broker `__consumer_offsets` / AdminClient (`listConsumerGroupOffsets` + `listOffsets` for latest log-end-offset `LEO`) every 10-15s.\n2. Lag Computation & Velocity: Compute `lag = LEO - committed_offset` per `(cluster, topic, partition, group)`. Track lag derivative (`dlag/dt`) and estimated time-to-drain (`lag / consume_rate`) rather than raw lag count alone, avoiding false alarms on high-throughput topics.\n3. Time-Series Storage & Alerting: Export metrics (`kafka_consumergroup_lag`) to Prometheus / ClickHouse. Trigger PagerDuty alerts when `lag > 0` AND `consume_rate == 0` (stalled/deadlocked consumer).\n4. Auto-Scaling Integration: Expose metrics via Prometheus Adapter / KEDA `ScaledObject` to scale consumer pods up to `partition_count`.",
     "keyPoints": [
-      "Core architecture pattern for Design Event Broker Consumer Lag Monitor",
-      "Separates ingestion, processing, and query serving tiers",
-      "Mitigates single points of failure via replication and failover",
-      "Optimizes latency and throughput using in-memory caching and message queues"
+      "Lag = Log-End-Offset minus Committed-Offset per topic-partition",
+      "Time-to-drain and stalled-consumption velocity prevent noisy raw-threshold alerts",
+      "Consumer pod count scales usefully only up to the topic's partition count",
+      "Detects partition skew and poison-pill messages blocking single partitions"
     ],
     "tags": [
-      "System Design",
-      "Messaging & Streaming",
-      "Architecture",
-      "Scalability"
+      "Kafka",
+      "Observability",
+      "KEDA",
+      "Streaming",
+      "Monitoring"
     ]
   }
 ];
