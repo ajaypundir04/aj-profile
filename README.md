@@ -5,7 +5,7 @@
 [![Role](https://img.shields.io/badge/Role-Technical%20Lead%20%7C%20IAM%20Architect-indigo?style=for-the-badge)](https://linkedin.com/in/ajaysinghpundir)
 
 > **Live Profile & Engineering Hub:** [ajaypundir04.github.io/aj-profile](https://ajaypundir04.github.io/aj-profile/)  
-> **Resume:** [Download PDF](resume_ajay_pundir.pdf)  
+> **Resume:** [Download PDF](ajay_pundir.pdf)  
 > **Location:** Berlin, Germany • [Email](mailto:ajaysinghpundir70@gmail.com) • [LinkedIn](https://linkedin.com/in/ajaysinghpundir) • [GitHub](https://github.com/ajaypundir04)
 
 ---

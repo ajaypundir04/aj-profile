@@ -19,7 +19,7 @@ def verify():
         '.nojekyll',
         'robots.txt',
         'sitemap.xml',
-        'resume_ajay_pundir.pdf',
+        'ajay_pundir.pdf',
         'blog/index.html',
         'blog/dsa.html',
         'blog/system-design.html',
